@@ -106,7 +106,7 @@ public static class Ui
             Style = (Style)Application.Current.Resources[akzent ? "AkzentKnopf" : "RandKnopf"],
             Margin = new Thickness(0, 0, 8, 0),
         };
-        b.Click += klick;
+        if (klick != null) b.Click += klick;
         return b;
     }
 
