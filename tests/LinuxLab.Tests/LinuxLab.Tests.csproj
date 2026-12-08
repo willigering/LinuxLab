@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LinuxLab.Engine\LinuxLab.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Ohne WPF: direkt mitkompilieren, um Lernstand und Erfolge zu testen. -->
+    <Compile Include="..\..\src\LinuxLab\Fortschritt.cs" Link="App\Fortschritt.cs" />
+    <Compile Include="..\..\src\LinuxLab\GlobalerLernstand.cs" Link="App\GlobalerLernstand.cs" />
+    <Compile Include="..\..\src\LinuxLab\Speicherort.cs" Link="App\Speicherort.cs" />
+    <Compile Include="..\..\src\LinuxLab\Erfolge.cs" Link="App\Erfolge.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
