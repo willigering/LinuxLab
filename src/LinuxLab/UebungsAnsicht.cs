@@ -315,7 +315,7 @@ public sealed class UebungsAnsicht : Grid
     void RechteZeigen(Knoten k)
     {
         var box = new StackPanel();
-        var titel = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), TextTrimming = TextTrimming.CharacterEllipsis };
+        var titel = new TextBlock { FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap };
         titel.Inlines.Add("Rechte von ");
         titel.Inlines.Add(new System.Windows.Documents.Run(k.Name) { Foreground = Ui.B("Akzent") });
         box.Children.Add(titel);

@@ -24,6 +24,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        // In niedrigen Fenstern bleibt das Menü sichtbar: die Hintergrund-Regler gibt es dann nur unter „Design“.
+        Wurzel.SizeChanged += (_, _) => HintergrundKarte.Visibility = Wurzel.ActualHeight < 820 ? Visibility.Collapsed : Visibility.Visible;
         DialogService.Host = Wurzel;
         SimulationsFehler.Melden = (ex, befehl) => Fortschritt.Protokoll(ex, "Simulation: " + befehl);
         kurs = KursLader.Laden();
@@ -172,7 +174,7 @@ public partial class MainWindow : Window
                 zeile.Children.Add(zaehler);
                 var titel = new TextBlock
                 {
-                    Text = $"{l.Nr}. {l.Titel}", FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = $"{l.Nr}. {l.Titel}",
+                    Text = $"{l.Nr}. {l.Titel}", FontSize = 11.5, TextWrapping = TextWrapping.Wrap,
                     Foreground = Ui.B(aktuell ? "TextHell" : frei ? "TextMittel" : "TextGedimmt"), FontWeight = aktuell ? FontWeights.SemiBold : FontWeights.Normal,
                     VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0),
                 };
@@ -219,20 +221,18 @@ public partial class MainWindow : Window
     {
         var geloest = fortschritt.GeloesteAufgaben;
         var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
-        var kopf = new Grid();
-        kopf.ColumnDefinitions.Add(new ColumnDefinition());
-        kopf.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var links = new StackPanel { Margin = new Thickness(0, 0, 20, 0), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
+        // Text oben, Kennzahlen darunter: so bleibt der Text auch im kleinen Fenster lesbar.
+        var kopf = new StackPanel();
+        var links = new StackPanel { Margin = new Thickness(0, 0, 0, 12), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left };
         links.Children.Add(Ui.Text("Lernpfad", 11, "TextGedimmt"));
         links.Children.Add(Ui.Text("Dein Weg durch Linux", 23.5, "TextHell", FontWeights.Bold, new Thickness(0, 2, 0, 8)));
         links.Children.Add(Ui.Text("In sechs Stufen lernst du Linux im Terminal: von den ersten Befehlen über Dateien, Textsuche und Rechte bis zu System, Netzwerk und eigenen Bash-Skripten. Jede Lektion hat acht Übungen. Ab fünf gelösten Übungen kannst du zur nächsten Lektion weitergehen, bei acht von acht wird der Weg grün.", 12.5, "TextMittel"));
         kopf.Children.Add(links);
-        var zahlen = new WrapPanel { VerticalAlignment = VerticalAlignment.Top };
+        var zahlen = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left };
         int lf = Lernlogik.AbgeschlosseneLektionen(kurs, geloest), ug = Lernlogik.GeloesteUebungen(kurs, geloest), ua = Lernlogik.AlleUebungen(kurs);
         zahlen.Children.Add(Kennzahl($"{lf}/{kurs.Lektionen.Count}", "Lektionen fertig"));
         zahlen.Children.Add(Kennzahl($"{ug}/{ua}", "Übungen gelöst"));
         zahlen.Children.Add(Kennzahl($"{(ua == 0 ? 0 : ug * 100 / ua)} %", "Gesamtfortschritt"));
-        Grid.SetColumn(zahlen, 1);
         kopf.Children.Add(zahlen);
         sp.Children.Add(kopf);
 

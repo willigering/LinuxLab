@@ -61,6 +61,8 @@ public sealed class TerminalAnsicht : Border
         kopfZeile.Children.Add(tasten);
         kopfZeile.Children.Add(kopfText);
         kopf.Child = kopfZeile;
+        // Bei schmalem Terminal fällt der Tastenhinweis weg, statt den Titel abzuschneiden.
+        kopf.SizeChanged += (_, _) => tasten.Visibility = kopf.ActualWidth < 540 ? Visibility.Collapsed : Visibility.Visible;
         raster.Children.Add(kopf);
 
         var inhalt = new StackPanel { Margin = new Thickness(12, 10, 12, 12) };

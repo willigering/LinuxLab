@@ -593,7 +593,7 @@ public partial class MainWindow
                 z.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
                 z.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) });
                 var t = Ui.Text($"{l.Nr}. {l.Titel}", 12, n == l.Uebungen.Count ? "Gruen" : "TextMittel");
-                t.TextTrimming = TextTrimming.CharacterEllipsis; t.TextWrapping = TextWrapping.NoWrap;
+                t.TextWrapping = TextWrapping.Wrap; t.VerticalAlignment = VerticalAlignment.Center;
                 z.Children.Add(t);
                 var bar = new ProgressBar { Maximum = l.Uebungen.Count, Value = n, Height = 6, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 10, 0) };
                 Grid.SetColumn(bar, 1); z.Children.Add(bar);

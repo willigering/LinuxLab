@@ -29,6 +29,10 @@ public partial class MainWindow
             Directory.CreateDirectory(ordner);
             WindowState = WindowState.Normal;
             Left = 0; Top = 0; Width = 1600; Height = 960;
+            // Der Runner hat oft nur 1024×768. Die Wurzel bekommt deshalb eine feste Größe,
+            // damit die Fotos die Ansicht bei 1600×960 zeigen, unabhängig vom Bildschirm.
+            Wurzel.HorizontalAlignment = HorizontalAlignment.Left; Wurzel.VerticalAlignment = VerticalAlignment.Top;
+            Wurzel.Width = 1600; Wurzel.Height = 960;
             // Beispiel-Lernstand wie in der Vorschau: 16 Lektionen fertig, Lektion 17 mit 3 von 8
             fortschritt.UebernimmLernstand(new Fortschritt());
             for (int i = 0; i < 16; i++) foreach (var u in kurs.Lektionen[i].Uebungen) fortschritt.GeloesteAufgaben.Add(u.Id);
@@ -48,8 +52,12 @@ public partial class MainWindow
                 await Task.Delay(900);
                 UpdateLayout();
                 await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-                var bmp = new RenderTargetBitmap((int)Wurzel.ActualWidth, (int)Wurzel.ActualHeight, 96, 96, PixelFormats.Pbgra32);
-                bmp.Render(Wurzel);
+                int breite = (int)Wurzel.ActualWidth, hoehe = (int)Wurzel.ActualHeight;
+                var bild = new DrawingVisual();
+                using (var dc = bild.RenderOpen())
+                    dc.DrawRectangle(new VisualBrush(Wurzel) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top, ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new Rect(0, 0, breite, hoehe) }, null, new Rect(0, 0, breite, hoehe));
+                var bmp = new RenderTargetBitmap(breite, hoehe, 96, 96, PixelFormats.Pbgra32);
+                bmp.Render(bild);
                 var enc = new PngBitmapEncoder();
                 enc.Frames.Add(BitmapFrame.Create(bmp));
                 using var f = File.Create(Path.Combine(ordner, $"linuxlab-{name}.png"));
@@ -87,7 +95,7 @@ public partial class MainWindow
             NavSetzen("erfolge"); await Foto("erfolge");
             NavSetzen("design"); await Foto("design");
             // Kleines Fenster: nichts darf abstürzen
-            Width = 1024; Height = 700;
+            Width = 1024; Height = 700; Wurzel.Width = 1024; Wurzel.Height = 700;
             NavSetzen("lernpfad"); await Foto("klein-lernpfad");
             LektionOeffnen(16, "uebung"); await Foto("klein-uebung");
 

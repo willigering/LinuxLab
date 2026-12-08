@@ -64,7 +64,7 @@
                     </ScrollViewer>
 
                     <StackPanel Grid.Row="2">
-                        <Border Style="{StaticResource KartenRahmen}" Background="{DynamicResource KarteHell}" Padding="12,8,12,5" Margin="0,0,0,8">
+                        <Border x:Name="HintergrundKarte" Style="{StaticResource KartenRahmen}" Background="{DynamicResource KarteHell}" Padding="12,8,12,5" Margin="0,0,0,8">
                             <StackPanel>
                                 <Grid>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
