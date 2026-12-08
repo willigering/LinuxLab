@@ -1,4 +1,6 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -28,6 +30,8 @@ public partial class MainWindow
             NurAnzeige = true;
             Directory.CreateDirectory(ordner);
             WindowState = WindowState.Normal;
+            // Der Runner hat oft nur 1024×768. Windows begrenzt Fenster sonst auf die Bildschirmgröße.
+            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(GroesseOhneGrenze);
             Left = 0; Top = 0; Width = 1600; Height = 960;
             // Der Runner hat oft nur 1024×768. Die Wurzel bekommt deshalb eine feste Größe,
             // damit die Fotos die Ansicht bei 1600×960 zeigen, unabhängig vom Bildschirm.
@@ -114,6 +118,22 @@ public partial class MainWindow
         bericht.Add(fehler == 0 ? "SELBSTTEST OK" : $"SELBSTTEST: {fehler} Fehler");
         File.WriteAllLines(Path.Combine(ordner, "selbsttest.txt"), bericht);
         Application.Current.Shutdown(fehler == 0 ? 0 : 1);
+    }
+
+    [StructLayout(LayoutKind.Sequential)] struct Punkt { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)] struct MinMaxInfo { public Punkt Reserviert, MaxGroesse, MaxPosition, MinZiehGroesse, MaxZiehGroesse; }
+
+    /// <summary>Nur im Selbsttest: erlaubt ein Fenster, das größer als der Bildschirm ist (WM_GETMINMAXINFO).</summary>
+    static IntPtr GroesseOhneGrenze(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg == 0x0024)
+        {
+            var info = Marshal.PtrToStructure<MinMaxInfo>(lParam);
+            info.MaxZiehGroesse = new Punkt { X = 4000, Y = 4000 };
+            info.MaxGroesse = new Punkt { X = 4000, Y = 4000 };
+            Marshal.StructureToPtr(info, lParam, false);
+        }
+        return IntPtr.Zero;
     }
 
     static IEnumerable<T> Alle<T>(DependencyObject d) where T : DependencyObject
