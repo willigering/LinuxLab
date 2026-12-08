@@ -1,0 +1,23 @@
+name: Prüfen
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: App bauen
+        run: dotnet build src/LinuxLab/LinuxLab.csproj -c Release -p:EnableWindowsTargeting=true
+      - name: Tests ausführen
+        run: dotnet test tests/LinuxLab.Tests/LinuxLab.Tests.csproj -c Release

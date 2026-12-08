@@ -147,7 +147,7 @@ public sealed class Fortschritt
         if (string.IsNullOrWhiteSpace(LetzteLektion)) LetzteLektion = null;
         QuizPunkte = QuizPunkte == null ? new() : QuizPunkte.Where(kv => !string.IsNullOrWhiteSpace(kv.Key)).ToDictionary(kv => kv.Key, kv => Math.Max(0, kv.Value));
         Schriftgroesse = Zahl(Schriftgroesse, 10, 24, 14);
-        if (Design is not ("linux" or "silber" or "gold")) Design = "linux";
+        if (Design is not ("linux" or "eisblau" or "schnee")) Design = "linux";
         HintergrundStufe = Zahl(HintergrundStufe, 0, 1, 0.6);
         HintergrundTempo = Zahl(HintergrundTempo, 0.2, 2.0, 0.6);
         if (ErsterStart == default || ErsterStart > DateTime.Now.AddDays(1)) ErsterStart = DateTime.Now;

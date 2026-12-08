@@ -1,0 +1,7 @@
+LinuxLab 1.0.0
+
+- Erste Version: der interaktive Linux-Trainer im Look der DEV Suite – Linux-Orange, Anthrazit und ein großer, eigener Pinguin im Hintergrund.
+- 30 Lektionen in 6 Stufen (Grundlagen, Dateien, Text und Suchen, Rechte und Benutzer, System, Netzwerk und Skripte) mit Theorie, Quiz und je 8 Übungen.
+- Simuliertes Linux mit Bash, Dateisystem, Benutzern, Rechten, Prozessen, Diensten, Paketen, Cron, Logs, Netzwerk und ssh zu einem zweiten Server. Nichts läuft auf deinem echten Windows.
+- Übungen nennen nur das Ziel. LinuxLab prüft das Ergebnis, nicht einen bestimmten Befehl – verschiedene richtige Wege werden anerkannt.
+- 41 freie Aufgaben (leicht, mittel, schwer), 6 Projekte mit 23 Schritten, 86 Begriffe, Erfolge, Code-Notizen und KI-Hilfe.

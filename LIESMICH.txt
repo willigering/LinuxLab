@@ -1,0 +1,27 @@
+LinuxLab - Der interaktive Linux-Trainer
+Version 1.0.0 · Entwickelt von Willi Gering · Gering Digital
+
+1. Diesen Ordner entpacken (nicht direkt aus der ZIP starten).
+2. LinuxLab.exe doppelklicken. Linux muss nicht installiert sein: LinuxLab bringt ein
+   simuliertes Linux mit (Bash, Dateisystem, Benutzer, Rechte, Prozesse, Dienste, Netzwerk).
+3. Falls Windows SmartScreen warnt: Prüfe Downloadquelle und SHA-256-Prüfsumme.
+   Die Anwendung ist derzeit nicht digital signiert. Sicherheitswarnungen nicht ungeprüft umgehen.
+
+Tasten: F6 Übung prüfen, ↑/↓ Befehlsverlauf, Tab ergänzt Befehle und Pfade, Strg+L leert das Terminal,
+Strg+C bricht die Eingabe ab, im Editor (nano) Strg+O speichern und Strg+X schließen, F1 Begriffe.
+Fortschritt: %AppData%\LinuxLab\fortschritt.json (getrennt von den anderen Lern-Apps).
+Mit der DEV Suite kann der Lernstand in einem gemeinsamen Ordner liegen (z. B. OneDrive).
+
+Feedback: Knopf "Feedback" in der linken Leiste, hervorgehoben zwischen Einstellungen und Linux (geht an Gering Digital).
+
+© 2026 Willi Gering, Gering Digital
+LinuxLab steht unter der MIT-Lizenz (siehe LICENSE).
+
+Lizenzen der mitgelieferten Komponenten Dritter (JetBrains Mono, .NET): siehe THIRD-PARTY-NOTICES.txt.
+Der Pinguin im Hintergrund ist eine eigene Zeichnung und keine Kopie des offiziellen Tux.
+Linux® ist eine eingetragene Marke von Linus Torvalds.
+
+Sicherheit: Alle Befehle laufen in einer Simulation im Speicher. LinuxLab führt nichts auf deinem
+echten Windows aus und verändert dort keine Dateien. Code-Notizen und Lernstand liegen im App-Ordner.
+Feedback und KI-Hilfe werden nur auf deinen Klick gesendet; ein Fehlerprotokoll nur bei ausdrücklicher Auswahl.
+Es kann persönliche Informationen enthalten. Datenschutz: https://geringdigital.de/datenschutz.php

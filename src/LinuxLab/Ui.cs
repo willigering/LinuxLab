@@ -89,7 +89,7 @@ public static class Ui
             Margin = rand ?? new Thickness(0, 0, 0, 14),
             Child = inhalt,
         };
-        karte.SetResourceReference(Border.BackgroundProperty, hintergrund);   // folgt der Matrix-Deckkraft
+        karte.SetResourceReference(Border.BackgroundProperty, hintergrund);   // folgt der Hintergrund-Deckkraft
         return karte;
     }
 
@@ -291,8 +291,8 @@ public static class Ui
         var links = new StackPanel { Orientation = Orientation.Horizontal };
         links.Children.Add(new Border
         {
-            Background = Farbe("#123A5C"), CornerRadius = new CornerRadius(0), Width = 28, Height = 16, Margin = new Thickness(0, 0, 8, 0),
-            Child = new TextBlock { Text = Produkt.Kuerzel, FontSize = 8, FontWeight = FontWeights.Bold, Foreground = Farbe("#3AA0FF"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Background = Farbe("#3A2410"), CornerRadius = new CornerRadius(0), Width = 28, Height = 16, Margin = new Thickness(0, 0, 8, 0),
+            Child = new TextBlock { Text = Produkt.Kuerzel, FontSize = 8, FontWeight = FontWeights.Bold, Foreground = Farbe("#F28C28"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         });
         links.Children.Add(new TextBlock { Text = titel ?? "Code", FontSize = 11, Foreground = B("TextGedimmt"), VerticalAlignment = VerticalAlignment.Center });
         kopf.Children.Add(links);
@@ -364,44 +364,31 @@ public static class Ui
         };
     }
 
-    static readonly HashSet<string> Schluessel = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "select", "from", "where", "and", "or", "not", "in", "is", "null", "like", "between",
-        "order", "by", "asc", "desc", "group", "having", "limit", "offset", "as", "on", "join",
-        "inner", "left", "outer", "cross", "union", "all", "distinct",
-        "insert", "into", "values", "update", "set", "delete", "create", "table", "alter", "drop",
-        "primary", "key", "foreign", "references", "unique", "check", "constraint", "default",
-        "with", "over", "partition", "case", "when", "then", "else", "end", "exists", "cast",
-    };
-    static readonly HashSet<string> Typen = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "count", "sum", "avg", "min", "max", "round", "length", "substr", "upper", "lower",
-        "coalesce", "ifnull", "printf", "row_number", "rank", "dense_rank", "integer", "text", "real",
-    };
-
+    /// <summary>Bash-Hervorhebung: Kommentare, Zeichenketten, $Variablen, Optionen und Befehlsnamen.</summary>
     static readonly Regex Token = new(
-        @"(?<k>--[^\n]*|/\*[\s\S]*?\*/)|(?<s>(?:'(?:''|[^'])*'|""(?:""""|[^""])*""))|(?<n>\b\d+(?:\.\d+)?\b)|(?<w>[A-Za-z_][A-Za-z0-9_]*)",
+        @"(?<k>(?<![^\s;|&])#[^\n]*)|(?<s>'[^']*'|""(?:\\.|[^""\\])*"")|(?<v>\$\{?[A-Za-z_?!#@0-9][A-Za-z0-9_]*\}?)|(?<o>(?<=\s)--?[A-Za-z][A-Za-z0-9-]*)|(?<p>\||&&|\|\||;|>>?|<|2>&1|2>)|(?<w>[A-Za-z_./~][A-Za-z0-9_./~+-]*)",
         RegexOptions.Compiled);
 
     public static void Hervorheben(InlineCollection inlines, string code)
     {
         int pos = 0;
+        bool befehlErwartet = true;
         foreach (Match m in Token.Matches(code))
         {
-            if (m.Index > pos) Hinzu(inlines, code[pos..m.Index], null);
+            if (m.Index > pos)
+            {
+                var zwischen = code[pos..m.Index];
+                if (zwischen.Contains('\n')) befehlErwartet = true;
+                Hinzu(inlines, zwischen, null);
+            }
             string t = m.Value;
             string farbe = null;
-            if (m.Groups["k"].Success) farbe = "#7D8696";
+            if (m.Groups["k"].Success) farbe = "#7E766A";
             else if (m.Groups["s"].Success) farbe = "#E7C98A";
-            else if (m.Groups["n"].Success) farbe = "#A8D4F2";
-            else if (Typen.Contains(t)) farbe = "#8FC4F2";
-            else if (Schluessel.Contains(t)) farbe = "#3AA0FF";
-            else
-            {
-                int nach = m.Index + m.Length;
-                while (nach < code.Length && code[nach] == ' ') nach++;
-                if (nach < code.Length && code[nach] == '(') farbe = "#F3E9A0";
-            }
+            else if (m.Groups["v"].Success) farbe = "#CFE6F2";
+            else if (m.Groups["o"].Success) farbe = "#9CC8E0";
+            else if (m.Groups["p"].Success) { farbe = "#C7A27A"; befehlErwartet = t != ">" && t != ">>" && t != "<" && t != "2>" && t != "2>&1"; Hinzu(inlines, t, farbe); pos = m.Index + m.Length; continue; }
+            else if (befehlErwartet) { farbe = "#F28C28"; befehlErwartet = t == "sudo"; }
             Hinzu(inlines, t, farbe);
             pos = m.Index + m.Length;
         }

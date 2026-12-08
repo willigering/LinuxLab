@@ -125,6 +125,9 @@ public sealed class Terminal
 
     public void EditorVerwerfen() => offenerEditor = null;
 
+    /// <summary>Strg+C: eine angefangene mehrzeilige Eingabe verwerfen.</summary>
+    public void Abbrechen() => puffer = "";
+
     TerminalAntwort EditorEintragAnwenden(string eintrag)
     {
         var senke = new TerminalSenke();

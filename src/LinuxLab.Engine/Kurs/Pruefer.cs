@@ -8,6 +8,9 @@ public sealed class Pruefergebnis
     public bool Bestanden { get; init; }
     public List<string> Meldungen { get; init; } = new();
     public bool NurFuerDieseDaten { get; init; }
+    /// <summary>Prüfpunkte (Ausgabe + Zustandsprüfungen) und wie viele davon in der Grundwelt erfüllt sind.</summary>
+    public int Gesamt { get; init; }
+    public int Erfuellt { get; init; }
 }
 
 /// <summary>
@@ -143,16 +146,18 @@ public static class Pruefer
                 if (ProbeNormal(ProbeAusfuehren(refT, p.Probe)) != ProbeNormal(ProbeAusfuehren(userT, p.Probe)))
                     fehler.Add(p.Fehler);
             }
+            int gesamt = u.Pruefungen.Count + (u.Ausgabe != "" ? 1 : 0);
             if (fehler.Count > 0)
             {
-                if (w == 0) return new Pruefergebnis { Bestanden = false, Meldungen = fehler.Distinct().ToList() };
+                if (w == 0) return new Pruefergebnis { Bestanden = false, Meldungen = fehler.Distinct().ToList(), Gesamt = gesamt, Erfuellt = Math.Max(0, gesamt - fehler.Count) };
                 return new Pruefergebnis
                 {
-                    Bestanden = false, NurFuerDieseDaten = true,
+                    Bestanden = false, NurFuerDieseDaten = true, Gesamt = gesamt, Erfuellt = gesamt - 1,
                     Meldungen = { "Fast: Mit genau diesen Daten stimmt es, aber deine Lösung muss allgemein funktionieren. LinuxLab hat sie zusätzlich mit veränderten Dateien getestet – dort passte das Ergebnis nicht. Lass den Befehl das Ergebnis selbst ermitteln, statt es einzutippen." },
                 };
             }
         }
-        return new Pruefergebnis { Bestanden = true, Meldungen = { "Richtig gelöst!" } };
+        int alle = u.Pruefungen.Count + (u.Ausgabe != "" ? 1 : 0);
+        return new Pruefergebnis { Bestanden = true, Meldungen = { "Richtig gelöst!" }, Gesamt = alle, Erfuellt = alle };
     }
 }

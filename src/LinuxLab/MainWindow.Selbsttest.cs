@@ -1,0 +1,121 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using LinuxLab.Engine.Kurs;
+
+namespace LinuxLab;
+
+/// <summary>
+/// Selbsttest für die Windows-Prüfung: LinuxLab.exe --bildschirmfotos &lt;Ordner&gt;
+/// Zeigt alle Seiten mit einem Beispiel-Lernstand (nur im Speicher, nichts wird gespeichert),
+/// fotografiert sie und prüft, dass in keinem Terminal der Name des Entwicklers steht.
+/// </summary>
+static class Selbsttest
+{
+    public static Task Ausfuehren(MainWindow w, string ordner) => w.SelbsttestAsync(ordner);
+}
+
+public partial class MainWindow
+{
+    internal async Task SelbsttestAsync(string ordner)
+    {
+        var bericht = new List<string>();
+        int fehler = 0;
+        try
+        {
+            NurAnzeige = true;
+            Directory.CreateDirectory(ordner);
+            WindowState = WindowState.Normal;
+            Left = 0; Top = 0; Width = 1600; Height = 960;
+            // Beispiel-Lernstand wie in der Vorschau: 16 Lektionen fertig, Lektion 17 mit 3 von 8
+            fortschritt.UebernimmLernstand(new Fortschritt());
+            for (int i = 0; i < 16; i++) foreach (var u in kurs.Lektionen[i].Uebungen) fortschritt.GeloesteAufgaben.Add(u.Id);
+            foreach (var u in kurs.Lektionen[16].Uebungen.Take(3)) fortschritt.GeloesteAufgaben.Add(u.Id);
+            for (int i = 0; i < 12; i++) fortschritt.QuizPunkte[kurs.Lektionen[i].Id] = kurs.Lektionen[i].Quiz.Count;
+            foreach (var a in kurs.FreieAufgaben.Take(6)) fortschritt.ErledigteFreieAufgaben.Add(a.Id);
+            foreach (var s in kurs.Projekte[0].Schritte) fortschritt.ErledigteProjektschritte.Add(s.Id);
+            fortschritt.Befehle = 812;
+            foreach (var l in kurs.Lektionen.Take(17)) fortschritt.GeleseneLektionen.Add(l.Id);
+            bekannteErfolge = Erfolge.Erreicht(fortschritt, kurs);
+            lektionIndex = 16;
+            LernpfadAufbauen();
+            FortschrittAnzeigen();
+
+            async Task Foto(string name)
+            {
+                await Task.Delay(900);
+                UpdateLayout();
+                await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var bmp = new RenderTargetBitmap((int)Wurzel.ActualWidth, (int)Wurzel.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                bmp.Render(Wurzel);
+                var enc = new PngBitmapEncoder();
+                enc.Frames.Add(BitmapFrame.Create(bmp));
+                using var f = File.Create(Path.Combine(ordner, $"linuxlab-{name}.png"));
+                enc.Save(f);
+                bericht.Add("Foto: " + name);
+                foreach (var tb in Alle<TextBlock>(Wurzel))
+                    if (new System.Windows.Documents.TextRange(tb.ContentStart, tb.ContentEnd).Text.Contains("willi@", StringComparison.OrdinalIgnoreCase) ||
+                        new System.Windows.Documents.TextRange(tb.ContentStart, tb.ContentEnd).Text.Contains("/home/willi", StringComparison.OrdinalIgnoreCase))
+                    { fehler++; bericht.Add($"FEHLER: Name im Terminal auf Seite {name}"); }
+            }
+
+            NavSetzen("lernpfad"); await Foto("lernpfad");
+            LektionOeffnen(16, "uebung");
+            uebungIndex = 3; LektionZeigen(16, "uebung");
+            lektionsUebung.Terminal.Ausfuehren("ls -l");
+            lektionsUebung.Terminal.Ausfuehren("whoami");
+            lektionsUebung.Pruefen();
+            await Foto("uebung");
+            LektionZeigen(16, "theorie"); await Foto("theorie");
+            LektionZeigen(16, "quiz"); await Foto("quiz");
+            NavSetzen("frei"); await Foto("freie-aufgaben");
+            NavSetzen("terminal");
+            foreach (var b in new[] { "whoami", "pwd", "ls -la", "cat /etc/os-release | head -n 3", "sudo systemctl status ssh | head -n 3" }) freiesTerminal.Ausfuehren(b);
+            await Foto("terminal");
+            var nano = freiesTerminal.Ausfuehren("nano notizen.txt");
+            if (nano?.Editor == null) { fehler++; bericht.Add("FEHLER: nano öffnet keinen Editor"); }
+            await Foto("editor");
+            freiesTerminal.Terminal.EditorVerwerfen();
+            NavSetzen("notizen"); await Foto("code-notizen");
+            NavSetzen("projekte"); await Foto("projekte");
+            NavSetzen("einstellungen"); await Foto("einstellungen");
+            NavSetzen("linux"); await Foto("linux");
+            NavSetzen("begriffe"); await Foto("begriffe");
+            NavSetzen("fortschritt"); await Foto("fortschritt");
+            NavSetzen("erfolge"); await Foto("erfolge");
+            NavSetzen("design"); await Foto("design");
+            // Kleines Fenster: nichts darf abstürzen
+            Width = 1024; Height = 700;
+            NavSetzen("lernpfad"); await Foto("klein-lernpfad");
+            LektionOeffnen(16, "uebung"); await Foto("klein-uebung");
+
+            // Jede Übung lässt sich öffnen
+            foreach (var u in kurs.AlleUebungen())
+            {
+                try { var t = Pruefer.NeuesTerminal(u); if (t.Prompt.Contains("willi", StringComparison.OrdinalIgnoreCase)) { fehler++; bericht.Add("FEHLER: Name im Prompt " + u.Id); } }
+                catch (Exception ex) { fehler++; bericht.Add($"FEHLER: {u.Id} startet nicht: {ex.Message}"); }
+            }
+        }
+        catch (Exception ex)
+        {
+            fehler++;
+            bericht.Add("FEHLER: " + ex);
+        }
+        bericht.Add(fehler == 0 ? "SELBSTTEST OK" : $"SELBSTTEST: {fehler} Fehler");
+        File.WriteAllLines(Path.Combine(ordner, "selbsttest.txt"), bericht);
+        Application.Current.Shutdown(fehler == 0 ? 0 : 1);
+    }
+
+    static IEnumerable<T> Alle<T>(DependencyObject d) where T : DependencyObject
+    {
+        int n = VisualTreeHelper.GetChildrenCount(d);
+        for (int i = 0; i < n; i++)
+        {
+            var c = VisualTreeHelper.GetChild(d, i);
+            if (c is T t) yield return t;
+            foreach (var x in Alle<T>(c)) yield return x;
+        }
+    }
+}

@@ -10,7 +10,7 @@ using LinuxLab.Engine;
 
 namespace LinuxLab;
 
-/// <summary>Feedback an Gering Digital: eigene Ebene im Matrix-Design, Senden per HTTPS (JSON), Ausweichweg per E-Mail-Programm.
+/// <summary>Feedback an Gering Digital: eigene Ebene im LinuxLab-Design, Senden per HTTPS (JSON), Ausweichweg per E-Mail-Programm.
 /// Der Betreff „LinuxLab: “ wird unsichtbar vom Server davorgesetzt. Logik: <see cref="Feedback"/>.</summary>
 public partial class MainWindow
 {

@@ -13,7 +13,7 @@ namespace LinuxLab;
 
 /// <summary>
 /// Auto-Update über GitHub-Releases: beim Start still prüfen (nicht blockierend, 5 s Timeout, Fehler nur ins fehler.log),
-/// bei neuer Version eine Ebene im Matrix-Design mit Release-Notizen anbieten, auf Wunsch herunterladen, prüfen,
+/// bei neuer Version eine Ebene im LinuxLab-Design mit Release-Notizen anbieten, auf Wunsch herunterladen, prüfen,
 /// die laufende exe austauschen und neu starten. Logik ohne Oberfläche: <see cref="Aktualisierung"/>.
 /// </summary>
 public partial class MainWindow
@@ -190,7 +190,7 @@ public partial class MainWindow
                 await ReleaseSeiteAnbieten("Kein Download gefunden", $"Im Release {neu} fehlt die Datei „{Aktualisierung.AssetName}“. Du kannst die neue Version auf der Release-Seite herunterladen.", DialogKind.Warnung, r.SeitenUrl);
                 return;
             }
-            if (notizSeite?.EntwurfAbschliessen() == false) return;
+            if (!NotizEntwurfAbschliessen()) return;
             jetzt.IsEnabled = false; ueberspringen.IsEnabled = false;
             spaeter.Content = "Abbrechen";
             status.Visibility = balken.Visibility = Visibility.Visible;
@@ -261,7 +261,7 @@ public partial class MainWindow
         ct.ThrowIfCancellationRequested();
 
         status.Text = "Installiere …";
-        SpeichereEditor();
+        Speichern();
         fortschritt.Speichern();
         var tausch = Aktualisierung.Austauschen(exe, exeOrdner);
         try

@@ -40,45 +40,36 @@ static class Farbdesign
         ressourcen[SystemColors.HighlightTextBrushKey] = palette["AkzentZart"];
     }
 
+    /// <summary>„linux“ = Linux-Orange (Standard), „eisblau“ und „schnee“ tauschen nur die Akzentfarben – Anthrazit bleibt.</summary>
     public static void Anwenden(string design)
     {
         foreach (var (key, farbton) in Farbtoene)
-            farbton.Setzen(design == "matrix" ? farbton.Matrix : Farbe(key, farbton.Matrix, design == "gold"));
+            farbton.Setzen(design is "eisblau" or "schnee" ? Farbe(key, farbton.Matrix, design == "schnee") : farbton.Matrix);
         Application.Current.Resources["AkzentFarbe"] = Farbtoene["Akzent"].Wert;
     }
 
-    static Color Farbe(string key, Color original, bool gold)
+    static Color Farbe(string key, Color original, bool schnee)
     {
         string hex = key switch
         {
-            "Akzent" or "AkzentVerlauf" => gold ? "#E4BA63" : "#D1D5DC",
-            "AkzentHell" or "AkzentRegler" => gold ? "#F4D18A" : "#EDF0F5",
-            "AkzentGedrueckt" => gold ? "#C49849" : "#AEB5C0",
-            "AkzentDunkel" => gold ? "#BB934F" : "#929CA9",
-            "AkzentZart" => gold ? "#F5D99E" : "#E7EAF0",
-            "AkzentText" or "PrimaerText" or "Kontrollhaken" => gold ? "#181107" : "#15181D",
-            "AkzentTextDunkel" => gold ? "#4E3818" : "#3D4652",
-            "Rand" => gold ? "#504027" : "#363B43",
-            "RandHell" or "AuswahlRahmen" or "MenueRahmen" => gold ? "#776038" : "#616B79",
-            "TextHell" or "EditorText" or "AusgabeText" => gold ? "#E9DEC8" : "#E0E4EA",
-            "TextMittel" or "MenueText" or "AuswahlText" => gold ? "#C3B598" : "#B4BEC9",
-            "TextGedimmt" or "EditorZeilen" or "NotizZeilen" => gold ? "#A09680" : "#949EAC",
-            "AkzentHintergrund" or "AuswahlFuellung" or "MenueZeileAktiv" => gold ? "#382C1A" : "#292F39",
-            "IconHover" or "IconGedrueckt" or "MenueAuswahl" or "EditorAuswahl" or "DialogAuswahl" => gold ? "#E4BA63" : "#A9B6C7",
+            "Akzent" or "AkzentVerlauf" => schnee ? "#E3ECF2" : "#8FD3F4",
+            "AkzentHell" or "AkzentRegler" => schnee ? "#F4F8FB" : "#B5E3F8",
+            "AkzentGedrueckt" => schnee ? "#C3CED6" : "#6FBFE6",
+            "AkzentDunkel" => schnee ? "#9AA6AF" : "#4F93B5",
+            "AkzentZart" => schnee ? "#F2F6F9" : "#DDF2FC",
+            "AkzentText" or "PrimaerText" or "Kontrollhaken" => schnee ? "#14181B" : "#06141B",
+            "AkzentTextDunkel" => schnee ? "#3A4248" : "#123447",
+            "AkzentHintergrund" or "AuswahlFuellung" or "MenueZeileAktiv" or "LogoFlaeche" => schnee ? "#23282C" : "#12232C",
+            "AuswahlRahmen" or "MenueRahmen" => schnee ? "#6A747C" : "#3F7591",
+            "AuswahlText" => schnee ? "#DDE4EA" : "#B5E3F8",
+            "IconHover" => schnee ? "#14E3ECF2" : "#148FD3F4",
+            "IconGedrueckt" => schnee ? "#26E3ECF2" : "#268FD3F4",
+            "MenueAuswahl" => schnee ? "#22E3ECF2" : "#228FD3F4",
+            "EditorAuswahl" => schnee ? "#44E3ECF2" : "#448FD3F4",
+            "DialogAuswahl" => schnee ? "#33E3ECF2" : "#338FD3F4",
             _ => null,
         };
-        if (hex != null)
-        {
-            var farbe = (Color)ColorConverter.ConvertFromString(hex);
-            farbe.A = original.A;
-            return farbe;
-        }
-
-        // Preserve the brightness hierarchy of borders, inactive controls and panels.
-        int hell = (original.R * 21 + original.G * 72 + original.B * 7) / 100;
-        int abstand = Math.Min(hell / 6, 8);
-        return gold
-            ? Color.FromArgb(original.A, (byte)Math.Min(255, hell + abstand), (byte)hell, (byte)(hell - abstand))
-            : Color.FromArgb(original.A, (byte)Math.Max(0, hell - 1), (byte)hell, (byte)Math.Min(255, hell + 3));
+        if (hex == null) return original;
+        return (Color)ColorConverter.ConvertFromString(hex);
     }
 }

@@ -1,0 +1,50 @@
+name: Windows-Prüfung
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rauchtest:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Tests unter Windows
+        run: dotnet test tests/LinuxLab.Tests/LinuxLab.Tests.csproj -c Release
+      - name: Pakete bauen
+        shell: bash
+        run: |
+          choco install nsis -y
+          bash installer/release-bauen.sh release
+      - name: Veröffentlichte Vorversion holen (falls vorhanden)
+        shell: bash
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern LinuxLab-Setup.exe --dir vorher || echo "noch keine Vorversion"
+      - name: Selbsttest mit Bildschirmfotos aller Seiten
+        shell: pwsh
+        run: |
+          $env:LINUXLAB_DATEN = Join-Path $env:RUNNER_TEMP 'selbsttest-daten'
+          New-Item -ItemType Directory -Force rauchtest | Out-Null
+          $p = Start-Process release/publish/LinuxLab.exe -ArgumentList '--bildschirmfotos', (Resolve-Path rauchtest) -PassThru -Wait
+          Get-Content rauchtest/selbsttest.txt
+          if ($p.ExitCode -ne 0) { throw "Selbsttest fehlgeschlagen ($($p.ExitCode))" }
+          if (Test-Path "$env:LINUXLAB_DATEN/fehler.log") { Get-Content "$env:LINUXLAB_DATEN/fehler.log"; throw 'fehler.log beim Selbsttest' }
+      - name: Installation, Update, Start und Deinstallation
+        shell: pwsh
+        run: |
+          $alt = if (Test-Path vorher/LinuxLab-Setup.exe) { (Resolve-Path vorher/LinuxLab-Setup.exe).Path } else { '' }
+          ./werkzeuge/windows-rauchtest.ps1 -App LinuxLab -DatenVariable LINUXLAB_DATEN `
+            -Setup (Resolve-Path release/LinuxLab-Setup.exe) -Zip (Resolve-Path release/LinuxLab-Windows.zip) `
+            -AltesSetup $alt -Seiten 'Freie Aufgaben','Terminal','Projekte','Begriffe'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bildschirmfotos
+          path: rauchtest

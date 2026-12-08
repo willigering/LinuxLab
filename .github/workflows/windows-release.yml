@@ -1,0 +1,53 @@
+name: LinuxLab Windows-Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linuxlab-windows-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Version prüfen
+        id: version
+        shell: bash
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/LinuxLab/LinuxLab.csproj)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tests ausführen
+        if: steps.version.outputs.exists != 'true'
+        run: dotnet test tests/LinuxLab.Tests/LinuxLab.Tests.csproj -c Release
+      - name: Windows-Pakete erstellen
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis
+          bash installer/release-bauen.sh release
+      - name: Windows-Release veröffentlichen
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          FLAGS="--latest"
+          { head -n 1 Versionshinweise.txt | sed 's/$//'; echo; tail -n +2 Versionshinweise.txt; echo; echo "SHA-256:"; cat release/LinuxLab-Windows.zip.sha256 release/LinuxLab-Setup.exe.sha256; } > release/Versionshinweise-Release.txt
+          gh release create "$RELEASE_TAG" --target "$GITHUB_SHA" --title "LinuxLab ${RELEASE_TAG#v}" \
+            --notes-file release/Versionshinweise-Release.txt $FLAGS \
+            release/LinuxLab-Windows.zip release/LinuxLab-Windows.zip.sha256 \
+            release/LinuxLab-Setup.exe release/LinuxLab-Setup.exe.sha256
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}

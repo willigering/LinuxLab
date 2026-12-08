@@ -29,8 +29,8 @@ public partial class App : Application
     };
 
     /// <summary>
-    /// Passt die Deckkraft der Panels/Karten an die Matrix-Intensität an: bis 50 % unverändert,
-    /// darüber werden sie bis 75 % (Panels) durchsichtiger, damit der Regen sichtbar bleibt.
+    /// Passt die Deckkraft der Panels/Karten an die Helligkeit des Pinguins an: bis 50 % unverändert,
+    /// darüber werden sie bis 75 % (Panels) durchsichtiger, damit der Pinguin sichtbar bleibt.
     /// Editor und Ausgabe sind davon nicht betroffen.
     /// </summary>
     public static void SetzeFlaechenDeckkraft(double staerke, bool regenAn)
