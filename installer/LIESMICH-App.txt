@@ -1,5 +1,5 @@
 LinuxLab - Der interaktive Linux-Trainer
-Version 1.0.0 · Entwickelt von Willi Gering · Gering Digital
+Version 1.0.1 · Entwickelt von Willi Gering · Gering Digital
 
 1. Diesen Ordner entpacken (nicht direkt aus der ZIP starten).
 2. LinuxLab.exe doppelklicken. Linux muss nicht installiert sein: LinuxLab bringt ein

@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -53,6 +55,7 @@ public partial class MainWindow : Window
         PreviewKeyDown += Fenster_Taste;
         Loaded += async (_, _) =>
         {
+            DunklerTitel();
 
             var args = Environment.GetCommandLineArgs();
             int i = Array.IndexOf(args, "--bildschirmfotos");
@@ -62,6 +65,24 @@ public partial class MainWindow : Window
             UpdateBeimStartEinrichten();
         };
         Closing += (_, _) => Speichern();
+    }
+
+
+    // ===================================================== Fenster
+
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    void DunklerTitel()
+    {
+        try
+        {
+            var hwnd = new WindowInteropHelper(this).Handle;
+            int an = 1;
+            if (DwmSetWindowAttribute(hwnd, 20, ref an, sizeof(int)) != 0)
+                DwmSetWindowAttribute(hwnd, 19, ref an, sizeof(int));
+        }
+        catch { }
     }
 
     internal Kursinhalt Kurs => kurs;
