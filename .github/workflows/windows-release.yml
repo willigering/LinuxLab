@@ -12,7 +12,8 @@ concurrency:
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # Fest auf 24.04: das 26.04-Image findet das Paket nsis nicht.
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
