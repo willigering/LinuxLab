@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
+using System.Windows.Documents;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
@@ -13,7 +15,7 @@ using System.Windows.Media;
 namespace GeringDigital.Chiquita;
 
 /// <summary>
-/// Das versteckte Chatfenster. Öffnet sich, wenn in einer Konsole „chiquita“ getippt wird.
+/// Das versteckte Chatfenster. Öffnet sich, wenn im Programmfenster „chiquita“ getippt wird.
 /// Es gehört zum Hauptfenster und wird deshalb mit dem Programm beendet.
 /// </summary>
 public sealed class ChiquitaChat : Window
@@ -32,50 +34,58 @@ public sealed class ChiquitaChat : Window
     readonly Button senden;
     CancellationTokenSource laufend;
 
+    sealed record Anschluss(FrameworkElement Konsole, Func<ChiquitaKontext> Kontext, Action<string> Uebernehmen);
+
+    static readonly ConditionalWeakTable<Window, List<Anschluss>> Anschluesse = new();
+
     /// <summary>
-    /// Horcht auf das Codewort, solange der Fokus irgendwo in <paramref name="konsole"/> liegt
-    /// (auch in schreibgeschützten Ausgabefeldern).
+    /// Horcht auf das Codewort im ganzen Fenster von <paramref name="konsole"/> – auch im Editor.
+    /// Gibt es mehrere Konsolen, zählt die gerade sichtbare.
     /// </summary>
     /// <param name="kontext">Liest bei jeder Frage Code und Konsole neu.</param>
     /// <param name="uebernehmen">Setzt korrigierten Code in den Editor; null, wenn es keinen Editor gibt.</param>
     public static void Anbinden(FrameworkElement konsole, Func<ChiquitaKontext> kontext, Action<string> uebernehmen = null)
     {
-        // Freie Flächen und Beschriftungen nehmen in WPF keinen Fokus an: ohne das hier
-        // landet das Getippte nach einem Klick in die Konsole weiter im Editor.
-        konsole.Focusable = true;
-        konsole.FocusVisualStyle = null;
-        konsole.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) =>
+        var anschluss = new Anschluss(konsole, kontext, uebernehmen);
+        void Eintragen()
         {
-            var vorher = Keyboard.FocusedElement;
-            konsole.Dispatcher.BeginInvoke(() =>
+            var fenster = Window.GetWindow(konsole);
+            if (fenster == null) return;
+            if (!Anschluesse.TryGetValue(fenster, out var liste))
             {
-                // Nur eingreifen, wenn der Klick selbst den Fokus nirgendwohin gesetzt hat.
-                if (!konsole.IsKeyboardFocusWithin && Keyboard.FocusedElement == vorher) Keyboard.Focus(konsole);
-            }, System.Windows.Threading.DispatcherPriority.Input);
-        }), true);
+                Anschluesse.Add(fenster, liste = new List<Anschluss>());
+                Horchen(fenster, liste);
+            }
+            if (!liste.Contains(anschluss)) liste.Add(anschluss);
+        }
+        // Die Konsole hängt beim Anbinden nicht immer schon in einem Fenster.
+        konsole.Loaded += (_, _) => Eintragen();
+        Eintragen();
+    }
 
+    static void Horchen(Window fenster, List<Anschluss> liste)
+    {
         int stelle = 0;
-        konsole.PreviewKeyDown += (_, e) =>
+        IInputElement ziel = null;
+        // Ein Klick unterbricht das Codewort: sonst würden an anderer Stelle Zeichen gelöscht.
+        fenster.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) => stelle = 0), true);
+        fenster.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler((_, e) =>
         {
             if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) != 0) { stelle = 0; return; }
             if (e.Key is Key.LeftShift or Key.RightShift or Key.CapsLock) return;
+            if (!ReferenceEquals(ziel, e.OriginalSource)) { stelle = 0; ziel = e.OriginalSource as IInputElement; }
             char c = e.Key >= Key.A && e.Key <= Key.Z ? (char)('a' + (e.Key - Key.A)) : '\0';
             stelle = c == Codewort[stelle] ? stelle + 1 : (c == Codewort[0] ? 1 : 0);
             if (stelle < Codewort.Length) return;
             stelle = 0;
-            // In Eingabefeldern das getippte Codewort wieder entfernen.
-            if (e.OriginalSource is TextBox { IsReadOnly: false } feld)
-            {
-                int ende = feld.CaretIndex, laenge = Codewort.Length - 1;
-                if (ende >= laenge && string.Equals(feld.Text.Substring(ende - laenge, laenge), Codewort[..laenge], StringComparison.OrdinalIgnoreCase))
-                {
-                    feld.Text = feld.Text.Remove(ende - laenge, laenge);
-                    feld.CaretIndex = ende - laenge;
-                }
-            }
+            var anschluss = liste.Find(a => a.Konsole.IsKeyboardFocusWithin) ?? liste.Find(a => a.Konsole.IsVisible) ?? liste[^1];
+            // Das schon getippte „chiquit“ wieder entfernen (Editor oder Eingabefeld); das „a“ kommt nicht mehr an.
+            if (ziel != null)
+                for (int i = 1; i < Codewort.Length && EditingCommands.Backspace.CanExecute(null, ziel); i++)
+                    EditingCommands.Backspace.Execute(null, ziel);
             e.Handled = true;
-            Oeffnen(Window.GetWindow(konsole), kontext, uebernehmen);
-        };
+            Oeffnen(fenster, anschluss.Kontext, anschluss.Uebernehmen);
+        }), true);
     }
 
     static void Oeffnen(Window besitzer, Func<ChiquitaKontext> kontext, Action<string> uebernehmen)
