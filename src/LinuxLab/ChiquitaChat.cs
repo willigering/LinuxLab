@@ -40,6 +40,20 @@ public sealed class ChiquitaChat : Window
     /// <param name="uebernehmen">Setzt korrigierten Code in den Editor; null, wenn es keinen Editor gibt.</param>
     public static void Anbinden(FrameworkElement konsole, Func<ChiquitaKontext> kontext, Action<string> uebernehmen = null)
     {
+        // Freie Flächen und Beschriftungen nehmen in WPF keinen Fokus an: ohne das hier
+        // landet das Getippte nach einem Klick in die Konsole weiter im Editor.
+        konsole.Focusable = true;
+        konsole.FocusVisualStyle = null;
+        konsole.AddHandler(UIElement.PreviewMouseDownEvent, new MouseButtonEventHandler((_, _) =>
+        {
+            var vorher = Keyboard.FocusedElement;
+            konsole.Dispatcher.BeginInvoke(() =>
+            {
+                // Nur eingreifen, wenn der Klick selbst den Fokus nirgendwohin gesetzt hat.
+                if (!konsole.IsKeyboardFocusWithin && Keyboard.FocusedElement == vorher) Keyboard.Focus(konsole);
+            }, System.Windows.Threading.DispatcherPriority.Input);
+        }), true);
+
         int stelle = 0;
         konsole.PreviewKeyDown += (_, e) =>
         {

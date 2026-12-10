@@ -10,7 +10,7 @@ public static class Produkt
     public const string SprachKennung = "linux";
     public const string Kuerzel = "LX";
     public const string Entwickler = "Willi Gering, Gering Digital";
-    public const string Version = "1.0.2";
+    public const string Version = "1.0.3";
 
     public const string DatenOrdner = "LinuxLab";
     public const string SyncUnterordner = "LinuxLab";
