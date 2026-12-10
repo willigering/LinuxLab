@@ -5,6 +5,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using LinuxLab.Engine.Simulation;
+using GeringDigital.Chiquita;
 
 namespace LinuxLab;
 
@@ -116,6 +117,11 @@ public sealed class TerminalAnsicht : Border
         raster.Children.Add(editorEbene);
 
         Child = raster;
+        // Cheatcode „chiquita“: Code-Chat mit dem Terminalinhalt.
+        ChiquitaChat.Anbinden(this, () => new ChiquitaKontext("LinuxLab",
+            editorEbene.Visibility == Visibility.Visible ? editorText.Text : "",
+            AusgabeAlsText(),
+            "Simulierte Bash. " + kopfText.Text + (terminal == null ? "" : "\nPrompt: " + terminal.Prompt)));
         var menue = new ContextMenu();
         var kopieren = new MenuItem { Header = "Ausgabe kopieren" };
         kopieren.Click += (_, _) => { try { Clipboard.SetText(AusgabeAlsText()); } catch { } };

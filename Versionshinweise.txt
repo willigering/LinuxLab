@@ -1,3 +1,7 @@
+LinuxLab 1.0.2
+
+- Neues verstecktes Extra: ein Code-Chat, der Code und Konsole auswertet.
+
 LinuxLab 1.0.1
 
 - Die Titelleiste oben ist jetzt dunkel, wie bei den anderen Labs.
