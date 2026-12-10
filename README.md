@@ -4,7 +4,7 @@ Teil der DEV Suite von Gering Digital. Windows-App (WPF, .NET 10) mit einem **si
 Bash, Dateisystem, Benutzer, Rechte, Prozesse, Dienste, Pakete, Cron, Logs und Netzwerk – ohne virtuelle Maschine und ohne WSL.
 Nichts davon läuft auf dem echten Windows.
 
-**Version 1.0.3** enthält den Kurs: 30 Lektionen in 6 Stufen, 240 Übungen, 120 Quizfragen, 86 Begriffe, 41 freie Aufgaben und 6 Projekte.
+**Version 1.0.4** enthält den Kurs: 30 Lektionen in 6 Stufen, 240 Übungen, 120 Quizfragen, 86 Begriffe, 41 freie Aufgaben und 6 Projekte.
 
 Entwickelt von Willi Gering, Gering Digital. MIT-Lizenz.
 
