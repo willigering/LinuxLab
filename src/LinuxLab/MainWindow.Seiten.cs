@@ -24,13 +24,15 @@ public partial class MainWindow
         SeitenInhalt.Children.Clear();
         SeitenScroll.ScrollToTop();
         bool host = ziel is "frei" or "terminal" or "notizen" or "projekte";
+        var leiste = UnterseitenLeiste(ziel);
+        if (leiste != null && !host) SeitenInhalt.Children.Add(leiste);
         SeitenScroll.Visibility = host ? Visibility.Collapsed : Visibility.Visible;
         SeitenHost.Visibility = host ? Visibility.Visible : Visibility.Collapsed;
         switch (ziel)
         {
             case "frei": SeitenHost.Content = SeiteFrei(); break;
-            case "terminal": SeitenHost.Content = SeiteTerminal(); break;
-            case "notizen": SeitenHost.Content = SeiteNotizen(); break;
+            case "terminal": SeitenHost.Content = MitLeiste(leiste, SeiteTerminal()); break;
+            case "notizen": SeitenHost.Content = MitLeiste(leiste, SeiteNotizen()); break;
             case "projekte": SeitenHost.Content = SeiteProjekte(); break;
             case "einstellungen": SeiteEinstellungen(); break;
             case "linux": SeiteLinux(); break;
@@ -39,6 +41,47 @@ public partial class MainWindow
             case "erfolge": SeiteErfolge(); break;
             case "design": SeiteDesign(); break;
         }
+    }
+
+    /// <summary>Leiste oben auf zusammengelegten Seiten: Terminal | Code-Notizen, Linux | Begriffe, Fortschritt | Erfolge, Einstellungen | Design.</summary>
+    StackPanel UnterseitenLeiste(string name)
+    {
+        var gruppen = new (string[] Ids, string[] Titel)[]
+        {
+            (new[] { "terminal", "notizen" }, new[] { "Terminal", "Code-Notizen" }),
+            (new[] { "linux", "begriffe" }, new[] { "Linux", "Begriffe" }),
+            (new[] { "fortschritt", "erfolge" }, new[] { "Fortschritt", "Erfolge" }),
+            (new[] { "einstellungen", "design" }, new[] { "Einstellungen", "Design" }),
+        };
+        foreach (var g in gruppen)
+        {
+            int ist = Array.IndexOf(g.Ids, name);
+            if (ist < 0) continue;
+            var leiste = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
+            for (int k = 0; k < g.Ids.Length; k++)
+            {
+                string ziel = g.Ids[k];
+                var rb = new RadioButton { Content = g.Titel[k], GroupName = "Unterseite", IsChecked = k == ist };
+                if (TryFindResource("ReiterKnopf") is Style stil) rb.Style = stil;
+                rb.Checked += (_, _) => { if (seite != ziel) NavSetzen(ziel); };
+                leiste.Children.Add(rb);
+            }
+            return leiste;
+        }
+        return null;
+    }
+
+    static UIElement MitLeiste(StackPanel leiste, UIElement inhalt)
+    {
+        if (leiste == null) return inhalt;
+        leiste.Margin = new Thickness(4, 4, 0, 8);
+        var raster = new Grid();
+        raster.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        raster.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        Grid.SetRow(inhalt, 1);
+        raster.Children.Add(leiste);
+        raster.Children.Add(inhalt);
+        return raster;
     }
 
     void SeitenKopf(string titel, string untertitel, string icon)

@@ -42,7 +42,7 @@ jobs:
           $alt = if (Test-Path vorher/LinuxLab-Setup.exe) { (Resolve-Path vorher/LinuxLab-Setup.exe).Path } else { '' }
           ./werkzeuge/windows-rauchtest.ps1 -App LinuxLab -DatenVariable LINUXLAB_DATEN `
             -Setup (Resolve-Path release/LinuxLab-Setup.exe) -Zip (Resolve-Path release/LinuxLab-Windows.zip) `
-            -AltesSetup $alt -Seiten 'Freie Aufgaben','Terminal','Projekte','Begriffe'
+            -AltesSetup $alt -Seiten 'Freie Aufgaben','Terminal','Projekte','Linux'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -124,6 +124,7 @@ public partial class MainWindow : Window
             _ when sender == NavDesign => "design",
             _ => "lernpfad",
         };
+        ElternMarkieren(sender as NavReiter);
         ZeigeSeite(ziel);
     }
 
@@ -339,8 +340,19 @@ public partial class MainWindow : Window
 
     void NavHintergrundKnopf_Click(object sender, RoutedEventArgs e) => HintergrundPopup.IsOpen = !HintergrundPopup.IsOpen;
 
+    /// <summary>Ausgeblendete Unterseiten markieren ihren sichtbaren Menüpunkt (Übungen→Lernpfad, Notizen→Terminal, Begriffe→Linux, Erfolge→Fortschritt, Design→Einstellungen).</summary>
+    NavReiter Eltern(NavReiter r) => r == NavUebungen ? NavLernpfad : r == NavNotizen ? NavTerminal : r == NavBegriffe ? NavLinux
+        : r == NavErfolge ? NavFortschritt : r == NavDesign ? NavEinstellungen : null;
+
+    void ElternMarkieren(NavReiter r)
+    {
+        var eltern = Eltern(r);
+        if (eltern != null) NavSetzenOhneAufbau(eltern);
+    }
+
     void NavSetzenOhneAufbau(NavReiter r)
     {
+        r = Eltern(r) ?? r;
         r.Checked -= Nav_Checked;
         r.IsChecked = true;
         r.Checked += Nav_Checked;
