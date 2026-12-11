@@ -51,6 +51,8 @@ public partial class MainWindow : Window
 
         LernpfadAufbauen();
         FortschrittAnzeigen();
+        foreach (var r in NavListe.Children.OfType<NavReiter>())
+            if (r.ToolTip == null) r.ToolTip = r.Content;
         ZeigeSeite("lernpfad");
         PreviewKeyDown += Fenster_Taste;
         Loaded += async (_, _) =>
@@ -146,9 +148,9 @@ public partial class MainWindow : Window
         if (seite == "notizen" && ziel != "notizen") NotizEntwurfAbschliessen();
         seite = ziel;
         bool mitLernpfad = ziel is "lernpfad" or "uebungen";
-        LernpfadSpalte.Visibility = mitLernpfad ? Visibility.Visible : Visibility.Collapsed;
         InhaltSpalte.Visibility = mitLernpfad ? Visibility.Visible : Visibility.Collapsed;
         SeitenSpalte.Visibility = mitLernpfad ? Visibility.Collapsed : Visibility.Visible;
+        LernpfadAnwenden(mitLernpfad);
         if (ziel == "lernpfad") { InhaltHost.Content = LernpfadUebersicht(); return; }
         if (ziel == "uebungen") { LektionZeigen(lektionIndex, lektionReiter == "theorie" && !fortschritt.GeleseneLektionen.Contains(kurs.Lektionen[lektionIndex].Id) ? "theorie" : "uebung"); return; }
         BaueSeite(ziel);
@@ -224,10 +226,34 @@ public partial class MainWindow : Window
         lektionReiter = reiter;
         uebungIndex = Math.Max(0, l.Uebungen.FindIndex(u => !fortschritt.GeloesteAufgaben.Contains(u.Id)));
         if (seite != "uebungen") { seite = "uebungen"; NavSetzenOhneAufbau(NavUebungen); }
-        LernpfadSpalte.Visibility = InhaltSpalte.Visibility = Visibility.Visible;
+        lernpfadOffen = false;
+        InhaltSpalte.Visibility = Visibility.Visible;
         SeitenSpalte.Visibility = Visibility.Collapsed;
+        LernpfadAnwenden(true);
         LektionZeigen(idx, reiter);
     }
+
+    bool lernpfadOffen;
+
+    /// <summary>Die Lektionsliste ist standardmäßig zu und öffnet nur auf Wunsch; der Inhalt nimmt dann den Platz ein.</summary>
+    void LernpfadAnwenden(bool seiteMitLernpfad)
+    {
+        bool offen = seiteMitLernpfad && lernpfadOffen;
+        LernpfadSpalte.Visibility = offen ? Visibility.Visible : Visibility.Collapsed;
+        LernpfadSpalteBreite.Width = new GridLength(offen ? 300 : 0);
+        Grid.SetColumn(InhaltSpalte, offen ? 2 : 1);
+        Grid.SetColumnSpan(InhaltSpalte, offen ? 1 : 2);
+        InhaltSpalte.Margin = new Thickness(0);
+    }
+
+    void Lektionen_Click(object sender, RoutedEventArgs e)
+    {
+        lernpfadOffen = !lernpfadOffen;
+        if (seite is "lernpfad" or "uebungen") LernpfadAnwenden(true);
+        else { NavSetzen("uebungen"); LernpfadAnwenden(true); }
+    }
+
+    void NavHintergrundKnopf_Click(object sender, RoutedEventArgs e) => HintergrundPopup.IsOpen = !HintergrundPopup.IsOpen;
 
     void NavSetzenOhneAufbau(NavReiter r)
     {
