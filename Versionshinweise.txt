@@ -1,3 +1,10 @@
+LinuxLab 1.0.5
+
+- Neues Layout: Das Menü ist lesbar und lässt sich über das Dreieck an seiner Kante auf eine schmale Symbolleiste einklappen.
+- Die Lektionsliste ist ausgeblendet und öffnet sich über das Dreieck oder „Lektionen“.
+- Dadurch haben Lektion, Übung und Terminal deutlich mehr Platz.
+- Die Hintergrund-Einstellungen (Pinguin) öffnen sich über den Knopf „Hintergrund“.
+
 LinuxLab 1.0.4
 
 - Das versteckte Extra reagiert jetzt im ganzen Programmfenster, auch im Editor.

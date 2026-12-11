@@ -1,6 +1,7 @@
 <Application x:Class="LinuxLab.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:LinuxLab"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
@@ -111,7 +112,7 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="14.5" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
-                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                                <ContentPresenter x:Name="Text" Grid.Column="1" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -123,6 +124,12 @@
                                 <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource AuswahlRahmen}" />
                                 <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Akzent}" />
                                 <Setter Property="Foreground" Value="{StaticResource TextHell}" />
+                            </Trigger>
+                        <Trigger Property="local:NavKompakt.Aktiv" Value="True">
+                                <Setter TargetName="Rahmen" Property="Padding" Value="0,9" />
+                                <Setter TargetName="Icon" Property="Grid.ColumnSpan" Value="2" />
+                                <Setter TargetName="Icon" Property="HorizontalAlignment" Value="Center" />
+                                <Setter TargetName="Text" Property="Visibility" Value="Collapsed" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -146,8 +153,8 @@
                                     <ColumnDefinition Width="30" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="14.5" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
-                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" TextElement.Foreground="{StaticResource TextHell}" />
+                                <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}" FontFamily="{StaticResource Icons}" FontSize="14.5" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                                <ContentPresenter x:Name="Text" Grid.Column="1" VerticalAlignment="Center" TextElement.Foreground="{StaticResource TextHell}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -157,6 +164,12 @@
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource Akzent}" />
+                            </Trigger>
+                        <Trigger Property="local:NavKompakt.Aktiv" Value="True">
+                                <Setter TargetName="Rahmen" Property="Padding" Value="0,9" />
+                                <Setter TargetName="Icon" Property="Grid.ColumnSpan" Value="2" />
+                                <Setter TargetName="Icon" Property="HorizontalAlignment" Value="Center" />
+                                <Setter TargetName="Text" Property="Visibility" Value="Collapsed" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

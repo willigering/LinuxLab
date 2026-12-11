@@ -51,6 +51,10 @@ public partial class MainWindow : Window
 
         LernpfadAufbauen();
         FortschrittAnzeigen();
+        foreach (var r in NavListe.Children.OfType<NavReiter>())
+            if (r.ToolTip == null) r.ToolTip = r.Content;
+        GriffeErzeugen();
+        NavKompaktAnwenden(false);
         ZeigeSeite("lernpfad");
         PreviewKeyDown += Fenster_Taste;
         Loaded += async (_, _) =>
@@ -146,9 +150,9 @@ public partial class MainWindow : Window
         if (seite == "notizen" && ziel != "notizen") NotizEntwurfAbschliessen();
         seite = ziel;
         bool mitLernpfad = ziel is "lernpfad" or "uebungen";
-        LernpfadSpalte.Visibility = mitLernpfad ? Visibility.Visible : Visibility.Collapsed;
         InhaltSpalte.Visibility = mitLernpfad ? Visibility.Visible : Visibility.Collapsed;
         SeitenSpalte.Visibility = mitLernpfad ? Visibility.Collapsed : Visibility.Visible;
+        LernpfadAnwenden(mitLernpfad);
         if (ziel == "lernpfad") { InhaltHost.Content = LernpfadUebersicht(); return; }
         if (ziel == "uebungen") { LektionZeigen(lektionIndex, lektionReiter == "theorie" && !fortschritt.GeleseneLektionen.Contains(kurs.Lektionen[lektionIndex].Id) ? "theorie" : "uebung"); return; }
         BaueSeite(ziel);
@@ -224,10 +228,116 @@ public partial class MainWindow : Window
         lektionReiter = reiter;
         uebungIndex = Math.Max(0, l.Uebungen.FindIndex(u => !fortschritt.GeloesteAufgaben.Contains(u.Id)));
         if (seite != "uebungen") { seite = "uebungen"; NavSetzenOhneAufbau(NavUebungen); }
-        LernpfadSpalte.Visibility = InhaltSpalte.Visibility = Visibility.Visible;
+        lernpfadOffen = false;
+        InhaltSpalte.Visibility = Visibility.Visible;
         SeitenSpalte.Visibility = Visibility.Collapsed;
+        LernpfadAnwenden(true);
         LektionZeigen(idx, reiter);
     }
+
+    bool lernpfadOffen;
+
+    /// <summary>Die Lektionsliste ist standardmäßig zu und öffnet nur auf Wunsch; der Inhalt nimmt dann den Platz ein.</summary>
+    void LernpfadAnwenden(bool seiteMitLernpfad)
+    {
+        bool offen = seiteMitLernpfad && lernpfadOffen;
+        LernpfadSpalte.Visibility = offen ? Visibility.Visible : Visibility.Collapsed;
+        LernpfadSpalteBreite.Width = new GridLength(offen ? 300 : 0);
+        Grid.SetColumn(InhaltSpalte, offen ? 2 : 1);
+        Grid.SetColumnSpan(InhaltSpalte, offen ? 1 : 2);
+        InhaltSpalte.Margin = new Thickness(0);
+        GriffeAnwenden(seiteMitLernpfad);
+    }
+
+    // ===================================================== Menü einklappen und Dreiecke
+
+    bool navKompakt;
+    Button navGriff, lernpfadGriff;
+
+    void NavKompaktAnwenden(bool kompakt)
+    {
+        navKompakt = kompakt;
+        NavSpalteBreite.Width = new GridLength(kompakt ? 76 : 210);
+        NavInnen.Margin = kompakt ? new Thickness(6, 16, 6, 10) : new Thickness(14, 16, 14, 10);
+        NavKopf.HorizontalAlignment = kompakt ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        NavKopf.Margin = kompakt ? new Thickness(0, 0, 0, 18) : new Thickness(2, 0, 0, 18);
+        var sicht = kompakt ? Visibility.Collapsed : Visibility.Visible;
+        NavLogoText.Visibility = sicht;
+        NavFortschrittTitel.Visibility = sicht;
+        FortschrittText.Visibility = sicht;
+        FortschrittBalken.Visibility = sicht;
+        NavCopyright.Visibility = sicht;
+        FortschrittRingRaster.HorizontalAlignment = kompakt ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        Grid.SetColumnSpan(FortschrittRingRaster, kompakt ? 2 : 1);
+        NavFortschrittKarte.Padding = kompakt ? new Thickness(2, 8, 2, 8) : new Thickness(12, 10, 12, 10);
+        NavKompakt.SetAktiv(NavListe, kompakt);
+        NavKompakt.SetAktiv(NavFuss, kompakt);
+        NavLektionen.Content = "Lektionen";
+        GriffeAnwenden(seite is "lernpfad" or "uebungen");
+    }
+
+    static Brush Pinsel(string schluessel, Brush ersatz) => Application.Current.TryFindResource(schluessel) as Brush ?? ersatz;
+
+    Button NeuerGriff(double breite, double hoehe, Action klick)
+    {
+        var vorlage = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+            "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'>" +
+            "<Border x:Name='R' Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='3' Opacity='0.9'>" +
+            "<ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/></Border>" +
+            "<ControlTemplate.Triggers><Trigger Property='IsMouseOver' Value='True'><Setter TargetName='R' Property='Opacity' Value='1'/><Setter TargetName='R' Property='BorderThickness' Value='2'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
+        var b = new Button
+        {
+            Width = breite, Height = hoehe, Padding = new Thickness(0), Cursor = Cursors.Hand, Focusable = false,
+            FontSize = 11, FontWeight = FontWeights.Bold, BorderThickness = new Thickness(1), Template = vorlage,
+            Background = Pinsel("Panel", Brushes.Black), Foreground = Pinsel("Akzent", Brushes.Orange), BorderBrush = Pinsel("Akzent", Brushes.Orange),
+            Visibility = Visibility.Collapsed,
+        };
+        Panel.SetZIndex(b, 40);
+        b.Click += (_, _) => klick();
+        HauptRaster.Children.Add(b);
+        return b;
+    }
+
+    void GriffeErzeugen()
+    {
+        navGriff = NeuerGriff(18, 48, () => NavKompaktAnwenden(!navKompakt));
+        lernpfadGriff = NeuerGriff(18, 48, () => Lektionen_Click(null, null));
+    }
+
+    void GriffeAnwenden(bool seiteMitLernpfad)
+    {
+        if (navGriff == null) return;
+        navGriff.Content = navKompakt ? "▶" : "◀";
+        navGriff.ToolTip = navKompakt ? "Menü ausklappen (Beschriftungen anzeigen)" : "Menü einklappen (nur Symbole)";
+        Grid.SetColumn(navGriff, 0);
+        navGriff.HorizontalAlignment = HorizontalAlignment.Right; navGriff.VerticalAlignment = VerticalAlignment.Center;
+        navGriff.Margin = new Thickness(0, 0, -9, 0);
+        navGriff.Visibility = Visibility.Visible;
+
+        lernpfadGriff.Visibility = seiteMitLernpfad ? Visibility.Visible : Visibility.Collapsed;
+        if (!seiteMitLernpfad) return;
+        Grid.SetColumn(lernpfadGriff, 1);
+        lernpfadGriff.VerticalAlignment = VerticalAlignment.Center;
+        if (lernpfadOffen)
+        {
+            lernpfadGriff.Content = "◀"; lernpfadGriff.ToolTip = "Lektionsliste einklappen";
+            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Right; lernpfadGriff.Margin = new Thickness(0, 0, -9, 0);
+        }
+        else
+        {
+            lernpfadGriff.Content = "▶"; lernpfadGriff.ToolTip = "Lektionsliste öffnen";
+            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Left; lernpfadGriff.Margin = new Thickness(0, 64, 0, 0);
+        }
+    }
+
+    void Lektionen_Click(object sender, RoutedEventArgs e)
+    {
+        lernpfadOffen = !lernpfadOffen;
+        if (seite is "lernpfad" or "uebungen") LernpfadAnwenden(true);
+        else { NavSetzen("uebungen"); LernpfadAnwenden(true); }
+    }
+
+    void NavHintergrundKnopf_Click(object sender, RoutedEventArgs e) => HintergrundPopup.IsOpen = !HintergrundPopup.IsOpen;
 
     void NavSetzenOhneAufbau(NavReiter r)
     {
