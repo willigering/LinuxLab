@@ -1,3 +1,8 @@
+LinuxLab 1.0.6
+
+- Weniger Menüpunkte für mehr Überblick: Es sind nur noch 7. Code-Notizen gehören zum Terminal, Begriffe zu Linux, Erfolge zu Fortschritt und Design zu Einstellungen. Umgeschaltet wird mit der Leiste oben auf der Seite.
+- „Übungen“ steht nicht mehr extra im Menü: Du erreichst sie über den Lernpfad.
+
 LinuxLab 1.0.5
 
 - Neues Layout: Das Menü ist lesbar und lässt sich über das Dreieck an seiner Kante auf eine schmale Symbolleiste einklappen.

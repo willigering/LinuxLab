@@ -9,7 +9,7 @@
     <RootNamespace>LinuxLab</RootNamespace>
     <AssemblyName>LinuxLab</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
-    <Version>1.0.5</Version>
+    <Version>1.0.6</Version>
     <Product>LinuxLab – Der interaktive Linux-Trainer</Product>
     <Title>LinuxLab</Title>
     <Authors>Willi Gering</Authors>
