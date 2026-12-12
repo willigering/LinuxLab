@@ -1,3 +1,8 @@
+LinuxLab 1.0.7
+
+- Die Dreiecke zum Ein- und Ausklappen sitzen jetzt ganz innerhalb ihres Bereichs: nichts wird mehr abgeschnitten, und sie überdecken sich nicht mehr. Menü, Kursliste und Aufgabe haben jeweils eine eigene Höhe am Rand.
+- Die Dreiecke für Editor und Ausgabe liegen im jeweiligen Bereich direkt an der Trennlinie.
+
 LinuxLab 1.0.6
 
 - Weniger Menüpunkte für mehr Überblick: Es sind nur noch 7. Code-Notizen gehören zum Terminal, Begriffe zu Linux, Erfolge zu Fortschritt und Design zu Einstellungen. Umgeschaltet wird mit der Leiste oben auf der Seite.

@@ -312,7 +312,7 @@ public partial class MainWindow : Window
         navGriff.ToolTip = navKompakt ? "Menü ausklappen (Beschriftungen anzeigen)" : "Menü einklappen (nur Symbole)";
         Grid.SetColumn(navGriff, 0);
         navGriff.HorizontalAlignment = HorizontalAlignment.Right; navGriff.VerticalAlignment = VerticalAlignment.Center;
-        navGriff.Margin = new Thickness(0, 0, -9, 0);
+        navGriff.Margin = new Thickness(0, -112, 0, 0);
         navGriff.Visibility = Visibility.Visible;
 
         lernpfadGriff.Visibility = seiteMitLernpfad ? Visibility.Visible : Visibility.Collapsed;
@@ -322,12 +322,12 @@ public partial class MainWindow : Window
         if (lernpfadOffen)
         {
             lernpfadGriff.Content = "◀"; lernpfadGriff.ToolTip = "Lektionsliste einklappen";
-            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Right; lernpfadGriff.Margin = new Thickness(0, 0, -9, 0);
+            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Right; lernpfadGriff.Margin = new Thickness(0);
         }
         else
         {
             lernpfadGriff.Content = "▶"; lernpfadGriff.ToolTip = "Lektionsliste öffnen";
-            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Left; lernpfadGriff.Margin = new Thickness(0, 64, 0, 0);
+            lernpfadGriff.HorizontalAlignment = HorizontalAlignment.Left; lernpfadGriff.Margin = new Thickness(0);
         }
     }
 
