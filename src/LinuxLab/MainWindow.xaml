@@ -14,7 +14,7 @@
         <local:PinguinHintergrund x:Name="Pinguin" IsHitTestVisible="False" Focusable="False" />
         <Grid x:Name="HauptRaster" Margin="12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="NavSpalteBreite" Width="210" />
+                <ColumnDefinition x:Name="NavSpalteBreite" Width="210" MinWidth="76" MaxWidth="360" />
                 <ColumnDefinition x:Name="LernpfadSpalteBreite" Width="0" />
                 <ColumnDefinition Width="*" MinWidth="420" />
             </Grid.ColumnDefinitions>
@@ -65,6 +65,7 @@
                     </ScrollViewer>
 
                     <StackPanel x:Name="NavFuss" Grid.Row="2">
+                        <Button x:Name="NavResetKnopf" Style="{StaticResource NavAktionKnopf}" Tag="&#xE777;" Content="Zurücksetzen" ToolTip="Fenster zurücksetzen: Menü auf Standardbreite, Lektionsliste einblenden" Click="FensterZuruecksetzen_Click" Margin="0,2,0,2" />
                         <Button x:Name="NavHintergrundKnopf" Style="{StaticResource NavAktionKnopf}" Tag="&#xE7F8;" Content="Hintergrund" ToolTip="Pinguin im Hintergrund: Helligkeit und Tempo" Click="NavHintergrundKnopf_Click" Margin="0,2,0,8" />
                         <Popup x:Name="HintergrundPopup" PlacementTarget="{Binding ElementName=NavHintergrundKnopf}" Placement="Right" StaysOpen="False" AllowsTransparency="False">
                             <Border x:Name="HintergrundKarte" Style="{StaticResource KartenRahmen}" Background="{DynamicResource KarteHell}" Padding="12,8,12,5" Margin="0" Width="230">
@@ -118,6 +119,11 @@
                     </StackPanel>
                 </Grid>
             </Border>
+
+            <!-- Menübreite nur durch Ziehen am Rand -->
+            <Thumb x:Name="NavTeiler" Grid.Column="0" HorizontalAlignment="Right" Width="10" Cursor="SizeWE" Panel.ZIndex="5"
+                   Background="Transparent" Opacity="0" ToolTip="Breite des Menüs ändern"
+                   DragStarted="NavTeiler_DragStarted" DragDelta="NavTeiler_DragDelta" />
 
             <!-- ============ 2: Lernpfad ============ -->
             <Border Grid.Column="1" x:Name="LernpfadSpalte" Style="{StaticResource KartenRahmen}" Background="{DynamicResource Panel}" Margin="0,0,10,0">

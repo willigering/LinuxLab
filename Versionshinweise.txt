@@ -1,3 +1,9 @@
+LinuxLab 1.0.8
+
+- Die kleinen Pfeile zum Ein- und Ausklappen sind weg.
+- Die Breite des Menüs links stellst du jetzt durch Ziehen am Rand ein. Sie wird gespeichert.
+- Neuer Knopf „Zurücksetzen“ im Menü: Er stellt die Menübreite auf Standard und blendet die Lektionsliste wieder ein.
+
 LinuxLab 1.0.7
 
 - Die Dreiecke zum Ein- und Ausklappen sitzen jetzt ganz innerhalb ihres Bereichs: nichts wird mehr abgeschnitten, und sie überdecken sich nicht mehr. Menü, Kursliste und Aufgabe haben jeweils eine eigene Höhe am Rand.
