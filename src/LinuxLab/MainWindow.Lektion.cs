@@ -239,6 +239,7 @@ public partial class MainWindow
             sp.Children.Add(Ui.Karte(karte));
         }
         var ergebnis = Ui.Text("", 13, "TextHell", FontWeights.SemiBold, new Thickness(12, 0, 0, 0));
+        var genieHalter = new StackPanel();
         ergebnis.VerticalAlignment = VerticalAlignment.Center;
         var auswerten = Ui.Knopf("Auswerten", (_, _) =>
         {
@@ -259,6 +260,10 @@ public partial class MainWindow
             }
             ergebnis.Text = $"{richtig} von {l.Quiz.Count} richtig" + (richtig == l.Quiz.Count ? " – perfekt!" : "");
             ergebnis.Foreground = Ui.B(richtig == l.Quiz.Count ? "Gruen" : "TextHell");
+            // Serie richtiger Prüfungen in Folge: ein Quiz mit offenen Fragen zählt noch nicht als Antwort.
+            genieHalter.Children.Clear();
+            if (!auswahl.Contains(-1) && UebungsAnsicht.Genie.Melde(richtig == l.Quiz.Count))
+                genieHalter.Children.Add(UebungsAnsicht.GenieKasten());
             if (richtig > fortschritt.QuizPunkte.GetValueOrDefault(l.Id, -1))
             {
                 fortschritt.QuizPunkte[l.Id] = richtig;
@@ -271,6 +276,7 @@ public partial class MainWindow
         zeile.Children.Add(Ui.Knopf("Antworten zurücksetzen", (_, _) => LektionZeigen(lektionIndex, "quiz")));
         zeile.Children.Add(ergebnis);
         sp.Children.Add(zeile);
+        sp.Children.Add(genieHalter);
         return new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
 }
