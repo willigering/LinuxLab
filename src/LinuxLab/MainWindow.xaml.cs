@@ -40,6 +40,7 @@ public partial class MainWindow : Window
 
         hintergrundSync = true;
         NavHintergrundAn.IsChecked = fortschritt.Hintergrund;
+        NavSterneAn.IsChecked = fortschritt.Sternenhimmel;
         NavHintergrundRegler.Value = fortschritt.HintergrundStufe;
         NavHintergrundTempo.Value = fortschritt.HintergrundTempo;
         hintergrundSync = false;
@@ -456,10 +457,11 @@ public partial class MainWindow : Window
     void HintergrundAnwenden()
     {
         Pinguin.Einstellen(fortschritt.Hintergrund, fortschritt.HintergrundStufe, fortschritt.HintergrundTempo);
+        Sterne.Einstellen(fortschritt.Sternenhimmel, fortschritt.HintergrundStufe, fortschritt.HintergrundTempo);
         NavHintergrundWert.Text = $"{fortschritt.HintergrundStufe * 100:0} %";
         NavHintergrundTempoWert.Text = $"{fortschritt.HintergrundTempo:0.0}×";
-        NavHintergrundRegler.IsEnabled = NavHintergrundTempo.IsEnabled = fortschritt.Hintergrund;
-        App.SetzeFlaechenDeckkraft(fortschritt.HintergrundStufe, fortschritt.Hintergrund);
+        NavHintergrundRegler.IsEnabled = NavHintergrundTempo.IsEnabled = fortschritt.Hintergrund || fortschritt.Sternenhimmel;
+        App.SetzeFlaechenDeckkraft(fortschritt.HintergrundStufe, fortschritt.Hintergrund || fortschritt.Sternenhimmel);
     }
 
     internal void HintergrundSetzen(bool an, double stufe, double tempo)
@@ -471,6 +473,19 @@ public partial class MainWindow : Window
         HintergrundAnwenden();
         Speichern();
     }
+
+    /// <summary>Schaltet den animierten Sternenhimmel ein oder aus (gespeichert wie die anderen Hintergrund-Werte).</summary>
+    internal void SterneSetzen(bool an)
+    {
+        fortschritt.Sternenhimmel = an;
+        hintergrundSync = true;
+        NavSterneAn.IsChecked = an;
+        hintergrundSync = false;
+        HintergrundAnwenden();
+        Speichern();
+    }
+
+    void NavSterneAn_Click(object sender, RoutedEventArgs e) => SterneSetzen(NavSterneAn.IsChecked == true);
 
     void NavHintergrundAn_Click(object sender, RoutedEventArgs e) =>
         HintergrundSetzen(NavHintergrundAn.IsChecked == true, fortschritt.HintergrundStufe, fortschritt.HintergrundTempo);

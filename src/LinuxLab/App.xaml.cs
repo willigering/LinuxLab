@@ -29,7 +29,7 @@ public partial class App : Application
     };
 
     /// <summary>
-    /// Passt die Deckkraft der Panels/Karten an die Helligkeit des Pinguins an: bis 50 % unverändert,
+    /// Passt die Deckkraft der Panels/Karten an die Helligkeit des Hintergrunds (Pinguin, Sternenhimmel) an: bis 50 % unverändert,
     /// darüber werden sie bis 75 % (Panels) durchsichtiger, damit der Pinguin sichtbar bleibt.
     /// Editor und Ausgabe sind davon nicht betroffen.
     /// </summary>
