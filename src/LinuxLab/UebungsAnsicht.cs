@@ -135,6 +135,28 @@ public sealed class UebungsAnsicht : Grid
         Neustart();
     }
 
+    /// <summary>Serie richtiger Prüfungen in Folge (pro Sitzung): gemeinsam für Lektionsübungen, freie Aufgaben, Projekte und Quiz.</summary>
+    internal static readonly GenieSerie Genie = new();
+
+    /// <summary>Hervorgehobene Zeile im Ergebnis, wenn die Serie "Du bist ein Genie!" auslöst.</summary>
+    internal static Border GenieKasten() => new()
+    {
+        Background = Ui.Farbe("#2A2410"),
+        BorderBrush = Ui.B("Gelb"),
+        BorderThickness = new Thickness(3, 0, 0, 0),
+        Padding = new Thickness(12, 7, 12, 8),
+        Margin = new Thickness(0, 4, 8, 6),
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Child = new TextBlock
+        {
+            Text = "✨ " + GenieSerie.Spruch + " ✨",
+            FontSize = 16,
+            FontWeight = FontWeights.Bold,
+            Foreground = Ui.B("Gelb"),
+            TextWrapping = TextWrapping.Wrap,
+        },
+    };
+
     static Border Abzeichen(string text, string farbe) => new()
     {
         BorderBrush = Ui.B(farbe), BorderThickness = new Thickness(1), Padding = new Thickness(8, 1, 8, 2), Margin = new Thickness(0, 0, 6, 4), VerticalAlignment = VerticalAlignment.Center,
@@ -172,6 +194,7 @@ public sealed class UebungsAnsicht : Grid
             Fortschritt.Protokoll(ex, "Prüfen " + u.Id);
             r = new Pruefergebnis { Bestanden = false, Meldungen = { "Die Prüfung ist an einem internen Fehler gescheitert. Versuch es bitte noch einmal." } };
         }
+        var genieJetzt = Genie.Melde(r.Bestanden);
         ergebnis.Children.Clear();
         var kopf = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
         kopf.Children.Add(Ui.Text("Prüfung", 12, "TextHell", FontWeights.SemiBold, new Thickness(0, 0, 10, 0)));
@@ -183,6 +206,7 @@ public sealed class UebungsAnsicht : Grid
             foreach (var z in u.Ziele) raster.Add(Punkt(true, z));
             ergebnis.Children.Add(raster);
             ErgebnisKarte("Richtig gelöst!", "Stark – alle Prüfpunkte stimmen. Weiter geht's mit der nächsten Aufgabe.", "\uE73E", "Gruen");
+            if (genieJetzt) ergebnis.Children.Add(GenieKasten());
             WeiterKnopfZeigen();
             Geloest?.Invoke(u);
         }
