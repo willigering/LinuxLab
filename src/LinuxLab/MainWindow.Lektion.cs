@@ -193,6 +193,8 @@ public partial class MainWindow
         if (lektionsUebung.Parent is Panel alt) alt.Children.Remove(lektionsUebung);
         Grid.SetRow(lektionsUebung, 1);
         raster.Children.Add(lektionsUebung);
+        int naechsteUebung = uebungIndex + 1;
+        lektionsUebung.Weiter = naechsteUebung < l.Uebungen.Count ? () => { uebungIndex = naechsteUebung; LektionZeigen(lektionIndex, "uebung"); } : null;
         if (lektionsUebung.Aktuell != u)
             lektionsUebung.Zeigen(u, $"Aufgabe {uebungIndex + 1}: {u.Titel}", g.Contains(u.Id));
         return raster;

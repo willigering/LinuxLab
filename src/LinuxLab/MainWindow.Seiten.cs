@@ -174,6 +174,9 @@ public partial class MainWindow
         rechts.Child = freieAnsicht;
         Grid.SetColumn(rechts, 1);
         raster.Children.Add(rechts);
+        var sichtbareFrei = alle.Where(a => freiFilter == "alle" || a.Schwierigkeit == freiFilter).ToList();
+        var naechsteFrei = sichtbareFrei.SkipWhile(x => x != aktuelle).Skip(1).FirstOrDefault(x => !fortschritt.ErledigteFreieAufgaben.Contains(x.Id));
+        freieAnsicht.Weiter = naechsteFrei == null ? null : () => { fortschritt.LetzteFreieAufgabe = naechsteFrei.Id; Speichern(); SeitenHost.Content = SeiteFrei(); };
         if (freieAnsicht.Aktuell != aktuelle) freieAnsicht.Zeigen(aktuelle, aktuelle.Titel, fortschritt.ErledigteFreieAufgaben.Contains(aktuelle.Id));
         return raster;
     }
@@ -430,6 +433,8 @@ public partial class MainWindow
         if (projektAnsicht.Parent is Panel alt) alt.Children.Remove(projektAnsicht);
         Grid.SetRow(projektAnsicht, 1);
         rechts.Children.Add(projektAnsicht);
+        int naechsterSchritt = projektSchritt + 1;
+        projektAnsicht.Weiter = naechsterSchritt < p.Schritte.Count ? () => { projektSchritt = naechsterSchritt; SeitenHost.Content = SeiteProjekte(); } : null;
         var schritt = p.Schritte[projektSchritt];
         if (projektAnsicht.Aktuell != schritt) projektAnsicht.Zeigen(schritt, $"Schritt {projektSchritt + 1}: {schritt.Titel}", fortschritt.ErledigteProjektschritte.Contains(schritt.Id));
         var rahmen = new Border { BorderBrush = Ui.B("Rand"), BorderThickness = new Thickness(1, 0, 0, 0), Child = rechts };

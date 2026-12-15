@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using LinuxLab.Engine;
 using LinuxLab.Engine.Kurs;
 using LinuxLab.Engine.Simulation;
@@ -29,6 +30,9 @@ public sealed class UebungsAnsicht : Grid
     int kiStufe;
 
     public event Action<Uebung> Geloest;
+
+    /// <summary>Springt zur nächsten Aufgabe. Ist sie gesetzt, erscheint nach bestandener Prüfung der Knopf „Nächste Aufgabe“ und bekommt den Fokus (Enter).</summary>
+    public Action Weiter { get; set; }
     public event Action Befehl;
     public TerminalAnsicht Terminal => term;
     public Uebung Aktuell => u;
@@ -179,6 +183,7 @@ public sealed class UebungsAnsicht : Grid
             foreach (var z in u.Ziele) raster.Add(Punkt(true, z));
             ergebnis.Children.Add(raster);
             ErgebnisKarte("Richtig gelöst!", "Stark – alle Prüfpunkte stimmen. Weiter geht's mit der nächsten Aufgabe.", "\uE73E", "Gruen");
+            WeiterKnopfZeigen();
             Geloest?.Invoke(u);
         }
         else
@@ -187,6 +192,28 @@ public sealed class UebungsAnsicht : Grid
             ergebnis.Children.Add(raster);
             KiBereich(r);
         }
+    }
+
+    /// <summary>
+    /// Nach bestandener Prüfung: Knopf „Nächste Aufgabe“ mit Fokus, damit Enter weiterführt.
+    /// Wer danach ins Terminal klickt, tippt dort ganz normal; Enter im Terminal führt weiter den Befehl aus.
+    /// </summary>
+    void WeiterKnopfZeigen()
+    {
+        if (Weiter == null) return;
+        var knopf = Ui.Knopf("Nächste Aufgabe", (_, _) => Weiter?.Invoke(), akzent: true, icon: "\uE76C");
+        knopf.ToolTip = "Nächste Aufgabe (Enter)";
+        knopf.Margin = new Thickness(0, 2, 8, 6);
+        knopf.HorizontalAlignment = HorizontalAlignment.Left;
+        ergebnis.Children.Add(knopf);
+        int befehle = term.Terminal.Eintraege.Count;
+        Dispatcher.BeginInvoke(() =>
+        {
+            // Wurde seit dem Prüfen noch etwas ins Terminal getippt und ausgeführt, bleibt der Fokus dort.
+            if (term.Terminal == null || term.Terminal.Eintraege.Count != befehle) return;
+            if (DialogService.IstOffen) return;
+            if (knopf.IsVisible && knopf.IsEnabled) { knopf.Focus(); knopf.BringIntoView(); }
+        }, DispatcherPriority.ApplicationIdle);
     }
 
     Border Punkt(bool ok, string text)
