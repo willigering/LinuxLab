@@ -19,6 +19,7 @@ public partial class App : Application
             Protokollieren(a.Exception, "TaskScheduler.UnobservedTaskException");
             a.SetObserved();
         };
+        Mausrad.Installieren();
         Farbdesign.Vorbereiten(Resources);
         base.OnStartup(e);
     }
