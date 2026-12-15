@@ -12949,7 +12949,7 @@
   },
   {
    "titel": "Wer ist im Netz?",
-   "text": "Prüfe, ob router, server01 und nas antworten – je ein Paket, in EINER Eingabe.",
+   "text": "Im Büro in Detmold ist die Internetleitung mal wieder schlecht. Prüfe, ob router, server01 und nas im Büronetz überhaupt antworten – je ein Paket, in EINER Eingabe.",
    "ziele": [
     "Im Terminal erscheinen die Ergebnisse von je einem ping an router, server01 und nas."
    ],

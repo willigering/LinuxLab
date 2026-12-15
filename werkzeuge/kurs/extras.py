@@ -120,7 +120,7 @@ FREIE = [
       ["warte.sh läuft nicht mehr.", "python3 rechner.py läuft weiter."], "pkill -9 -f warte.sh", setup=["@pid 3600"], pruef=[PROZ],
       alt=["kill -9 $(pgrep -f warte.sh)", "kill -KILL 2452"], falsch=["pkill -f warte.sh", "pkill -9 -u user"],
       hinweis="Wenn das normale Signal nicht hilft …"),
-    F("mittel", "Netzwerk", "Wer ist im Netz?", "Prüfe, ob router, server01 und nas antworten – je ein Paket, in EINER Eingabe.",
+    F("mittel", "Netzwerk", "Wer ist im Netz?", "Im Büro in Detmold ist die Internetleitung mal wieder schlecht. Prüfe, ob router, server01 und nas im Büronetz überhaupt antworten – je ein Paket, in EINER Eingabe.",
       ["Im Terminal erscheinen die Ergebnisse von je einem ping an router, server01 und nas."], "for h in router server01 nas; do ping -c 1 $h; done", ausgabe="gleich",
       alt=["ping -c 1 router; ping -c 1 server01; ping -c 1 nas"], falsch=["ping -c 1 server01", "for h in router server01; do ping -c 1 $h; done"],
       hinweis="Eine for-Schleife oder drei Befehle mit ; getrennt."),
