@@ -1,3 +1,10 @@
+LinuxLab 1.0.10
+
+- Neuer animierter Hintergrund: ein Sternenhimmel hinter dem Pinguin. Die Sterne funkeln an Ort und Stelle, ab und zu zieht eine Sternschnuppe vorbei. Abschalten kannst du ihn unter „Design“ oder im Menü „Hintergrund“. Ist das Fenster minimiert, pausiert er.
+- Viele richtige Antworten hintereinander werden belohnt: Ab der sechsten richtigen Antwort in Folge erscheint unter „Richtig gelöst!“ mit etwas Glück „✨ Du bist ein Genie! ✨“.
+- Das Mausrad über den kleinen Code-, Terminal- und Ausgabekästen im Lernpfad und in der Theorie scrollt jetzt die Seite weiter. Lange Zeilen in einem Kasten schiebst du mit Umschalt+Mausrad zur Seite. Große Editoren und Terminals scrollen wie bisher selbst.
+- Die Versionsangabe im Programm stimmt jetzt überall mit der echten Version überein.
+
 LinuxLab 1.0.9
 
 - Nach „Richtig gelöst!“ gibt es den Knopf „Nächste Aufgabe“. Er ist schon markiert: Enter springt zur nächsten Aufgabe. Klickst du ins Terminal, führt Enter wie gewohnt den Befehl aus.
