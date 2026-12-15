@@ -33,6 +33,8 @@ public sealed class Fortschritt
     public bool Hintergrund { get; set; } = true;
     public double HintergrundStufe { get; set; } = 0.6;
     public double HintergrundTempo { get; set; } = 0.6;
+    /// <summary>Animierter Sternenhimmel hinter dem Pinguin (Helligkeit und Tempo teilt er sich mit dem Pinguin).</summary>
+    public bool Sternenhimmel { get; set; } = true;
     public bool UpdateBeimStart { get; set; } = true;
     public string UpdateUebersprungen { get; set; }
     public DateTime ErsterStart { get; set; } = DateTime.Now;
@@ -48,7 +50,7 @@ public sealed class Fortschritt
 
     /// <summary>Diese Werte bleiben auf jedem Rechner lokal, nur der Rest wandert mit dem Lernstand.</summary>
     public static readonly string[] EinstellungsFelder =
-        { nameof(Schriftgroesse), nameof(Design), nameof(Hintergrund), nameof(HintergrundStufe), nameof(HintergrundTempo),
+        { nameof(Schriftgroesse), nameof(Design), nameof(Hintergrund), nameof(HintergrundStufe), nameof(HintergrundTempo), nameof(Sternenhimmel),
           nameof(AllesFreigeschaltet), nameof(UpdateBeimStart), nameof(UpdateUebersprungen) };
 
     static readonly JsonSerializerOptions Optionen = new() { WriteIndented = true };

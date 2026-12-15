@@ -692,7 +692,7 @@ public partial class MainWindow
         foreach (var (an, titel, text) in new[]
         {
             (true, "Großer Pinguin", "Ein eigener, geometrischer Pinguin in Orange und Eisblau. Er taucht an seinem Platz auf, verblasst sanft und wippt leicht."),
-            (false, "Ruhig (ohne Motiv)", "Nur der dunkle Grund – ohne Bewegung."),
+            (false, "Ohne Pinguin", "Kein Motiv. Mit ausgeschaltetem Sternenhimmel bleibt nur der dunkle Grund – ohne Bewegung."),
         })
         {
             var sp = new StackPanel();
@@ -703,6 +703,13 @@ public partial class MainWindow
             rb.Checked += (_, _) => HintergrundSetzen(wert, fortschritt.HintergrundStufe, fortschritt.HintergrundTempo);
             hg.Children.Add(rb);
         }
+        var sterne = new CheckBox { Margin = new Thickness(0, 2, 0, 4), IsChecked = fortschritt.Sternenhimmel };
+        var sterneText = new StackPanel();
+        sterneText.Children.Add(Ui.Text("Animierter Hintergrund: Sternenhimmel", 12.5, "TextHell", FontWeights.SemiBold));
+        sterneText.Children.Add(Ui.Text("Leise funkelnde Sterne und ab und zu eine Sternschnuppe, hinter dem Pinguin. Nichts fällt oder fließt. Er steht still, wenn das Fenster minimiert oder nicht aktiv ist oder Windows Animationen ausschaltet.", 11.5, "TextGedimmt"));
+        sterne.Content = sterneText;
+        sterne.Click += (_, _) => SterneSetzen(sterne.IsChecked == true);
+        hg.Children.Add(sterne);
         var stufeText = Ui.Text($"Helligkeit: {fortschritt.HintergrundStufe * 100:0} %", 12, "TextMittel", rand: new Thickness(0, 8, 0, 0));
         var stufe = new Slider { Minimum = 0, Maximum = 1, Value = fortschritt.HintergrundStufe, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, SmallChange = 0.05, LargeChange = 0.1 };
         stufe.ValueChanged += (_, e) => { HintergrundSetzen(fortschritt.Hintergrund, Math.Round(e.NewValue, 2), fortschritt.HintergrundTempo); stufeText.Text = $"Helligkeit: {fortschritt.HintergrundStufe * 100:0} %"; };
@@ -710,7 +717,7 @@ public partial class MainWindow
         var tempo = new Slider { Minimum = 0.2, Maximum = 2, Value = fortschritt.HintergrundTempo, Width = 420, HorizontalAlignment = HorizontalAlignment.Left, SmallChange = 0.1, LargeChange = 0.2 };
         tempo.ValueChanged += (_, e) => { HintergrundSetzen(fortschritt.Hintergrund, fortschritt.HintergrundStufe, Math.Round(e.NewValue, 1)); tempoText.Text = $"Geschwindigkeit: {fortschritt.HintergrundTempo:0.0}×"; };
         hg.Children.Add(stufeText); hg.Children.Add(stufe); hg.Children.Add(tempoText); hg.Children.Add(tempo);
-        hg.Children.Add(Ui.Text("Der Pinguin bewegt sich nie nach unten. Er steht still, wenn das Fenster minimiert ist oder Windows Animationen ausschaltet. Ab 50 % Helligkeit werden die Flächen etwas durchsichtiger.", 11, "TextGedimmt", rand: new Thickness(0, 6, 0, 0)));
+        hg.Children.Add(Ui.Text("Helligkeit und Geschwindigkeit gelten für Pinguin und Sternenhimmel. Der Pinguin bewegt sich nie nach unten. Ab 50 % Helligkeit werden die Flächen etwas durchsichtiger.", 11, "TextGedimmt", rand: new Thickness(0, 6, 0, 0)));
         SeitenInhalt.Children.Add(Ui.Karte(hg));
 
         var farben = new StackPanel();

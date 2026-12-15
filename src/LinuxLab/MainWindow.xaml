@@ -11,6 +11,7 @@
         FontFamily="{StaticResource UiSchrift}" FontSize="12.5"
         Icon="Ressourcen/app.ico">
     <Grid x:Name="Wurzel">
+        <local:Sternenhimmel x:Name="Sterne" IsHitTestVisible="False" Focusable="False" />
         <local:PinguinHintergrund x:Name="Pinguin" IsHitTestVisible="False" Focusable="False" />
         <Grid x:Name="HauptRaster" Margin="12">
             <Grid.ColumnDefinitions>
@@ -66,7 +67,7 @@
 
                     <StackPanel x:Name="NavFuss" Grid.Row="2">
                         <Button x:Name="NavResetKnopf" Style="{StaticResource NavAktionKnopf}" Tag="&#xE777;" Content="Zurücksetzen" ToolTip="Fenster zurücksetzen: Menü auf Standardbreite, Lektionsliste einblenden" Click="FensterZuruecksetzen_Click" Margin="0,2,0,2" />
-                        <Button x:Name="NavHintergrundKnopf" Style="{StaticResource NavAktionKnopf}" Tag="&#xE7F8;" Content="Hintergrund" ToolTip="Pinguin im Hintergrund: Helligkeit und Tempo" Click="NavHintergrundKnopf_Click" Margin="0,2,0,8" />
+                        <Button x:Name="NavHintergrundKnopf" Style="{StaticResource NavAktionKnopf}" Tag="&#xE7F8;" Content="Hintergrund" ToolTip="Hintergrund: Pinguin, Sternenhimmel, Helligkeit und Tempo" Click="NavHintergrundKnopf_Click" Margin="0,2,0,8" />
                         <Popup x:Name="HintergrundPopup" PlacementTarget="{Binding ElementName=NavHintergrundKnopf}" Placement="Right" StaysOpen="False" AllowsTransparency="False">
                             <Border x:Name="HintergrundKarte" Style="{StaticResource KartenRahmen}" Background="{DynamicResource KarteHell}" Padding="12,8,12,5" Margin="0" Width="230">
                             <StackPanel>
@@ -82,13 +83,14 @@
                                     <TextBlock x:Name="NavHintergrundWert" Text="60 %" FontSize="10.5" Foreground="{StaticResource TextGedimmt}" HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="NavHintergrundRegler" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1" Margin="0,1,0,0"
-                                        ToolTip="Helligkeit des Pinguins" ValueChanged="NavHintergrundRegler_ValueChanged" />
+                                        ToolTip="Helligkeit von Pinguin und Sternen" ValueChanged="NavHintergrundRegler_ValueChanged" />
                                 <Grid Margin="0,3,0,0">
                                     <TextBlock Text="Geschwindigkeit" FontSize="10.5" Foreground="{StaticResource TextMittel}" />
                                     <TextBlock x:Name="NavHintergrundTempoWert" Text="0,6×" FontSize="10.5" Foreground="{StaticResource TextGedimmt}" HorizontalAlignment="Right" />
                                 </Grid>
                                 <Slider x:Name="NavHintergrundTempo" Minimum="0.2" Maximum="2" SmallChange="0.1" LargeChange="0.2" Margin="0,1,0,0"
-                                        ToolTip="Wie schnell der Pinguin wippt und verblasst" ValueChanged="NavHintergrundTempo_ValueChanged" />
+                                        ToolTip="Wie schnell Pinguin und Sterne sich verändern" ValueChanged="NavHintergrundTempo_ValueChanged" />
+                                <CheckBox x:Name="NavSterneAn" Content="Sternenhimmel" FontSize="11" Margin="0,8,0,3" ToolTip="Animierter Sternenhimmel hinter dem Pinguin ein/aus" Click="NavSterneAn_Click" />
                             </StackPanel>
                         </Border>
                         </Popup>
